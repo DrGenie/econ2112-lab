@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 7: Health Financing and Payment | ECON2112</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="tabs">
+  <button data-tab="los">Length of stay</button>
+  <button data-tab="abf">Activity-based funding</button>
+  <button data-tab="gp">Paying a GP</button>
+  <button data-tab="match">Match the method</button>
+</div>
+
+<section class="panel" id="los">
+  <p class="lead">The first day of a hospital stay is the most expensive; later days cost less. Compare a hospital's profit at each length of stay when it is paid per day (per diem) and when it is paid a fixed amount per case.</p>
+  <div class="grid">
+    <div class="card amber">
+      <div class="row">Cost of the first day $<input type="number" id="d1" value="2400" style="width:90px"></div>
+      <div class="row">Cost of each further day $<input type="number" id="dn" value="600" style="width:90px"></div>
+      <div class="row">Per diem payment $<input type="number" id="pd" value="1000" style="width:90px"> per day</div>
+      <div class="row">Case payment $<input type="number" id="pc" value="4200" style="width:90px"> per case</div>
+      <table class="t"><thead><tr><th>Days</th><th>Cost</th><th>Profit, per diem</th><th>Profit, per case</th></tr></thead><tbody id="lt"></tbody></table>
+      <p id="lmsg"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="lchart"></div><p class="muted">Blue: profit under per diem payment. Amber: profit under case payment. The same patients, the same costs: only the payment rule differs.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="abf">
+  <p class="lead">Under activity-based funding, each episode of care is assigned a number of National Weighted Activity Units (NWAU), and is valued at the National Efficient Price (NEP). The NEP for 2026-27 is $7,418 per NWAU (IHACPA, March 2026). The episodes below are illustrative.</p>
+  <div class="grid">
+    <div class="card teal">
+      <div class="row">National Efficient Price $<input type="number" id="nep" value="7418" style="width:90px"> per NWAU</div>
+      <table class="t"><thead><tr><th>Episode type</th><th>NWAU each</th><th>Number</th><th>Value</th></tr></thead><tbody id="at"></tbody></table>
+      <p>Total activity: <b id="anw"></b> NWAU, valued at <span class="big blue" id="aval"></span></p>
+      <label>The hospital's actual cost is this percentage of the efficient price: <b id="effv"></b></label><input type="range" id="eff" min="80" max="130" step="1" value="105">
+      <p id="amsg"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="achart"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="gp">
+  <p class="lead">A GP has 1,500 enrolled patients. Compare her income under fee-for-service and capitation as the number of visits per patient changes. Which payment gives her an incentive to see patients more often, and which to keep them healthy?</p>
+  <div class="grid">
+    <div class="card plum">
+      <div class="row">Fee per visit $<input type="number" id="fee" value="45" style="width:80px"></div>
+      <div class="row">Capitation per patient per year $<input type="number" id="cap" value="180" style="width:80px"></div>
+      <div class="row">Cost to the practice per visit $<input type="number" id="vc" value="25" style="width:80px"></div>
+      <label>Visits per patient per year: <b id="vpv"></b></label><input type="range" id="vp" min="1" max="8" step="0.5" value="4">
+      <table class="t"><tr><td>Net income, fee-for-service</td><td id="iffs"></td></tr><tr><td>Net income, capitation</td><td id="icap"></td></tr><tr><td>Extra net income from one more visit per patient</td><td id="imarg"></td></tr></table>
+    </div>
+    <div class="card"><div class="svgwrap" id="gchart"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="match">
+  <p class="lead">Choose the payment method that best fits each policy goal.</p>
+  <div id="mq"></div>
+</section>
+</main>
+<script src="assets/lab.js"></script>
+<script>
+Lab.header(7, 'Health Financing and Payment');
+Lab.tabs();
+const $ = id => document.getElementById(id);
+function los() {
+  const d1 = +$('d1').value, dn = +$('dn').value, pd = +$('pd').value, pc = +$('pc').value;
+  let rows = ''; const a = [], b = []; let beA = null, beB = null;
+  for (let n = 1; n <= 12; n++) {
+    const cost = d1 + dn * (n - 1), pa = pd * n - cost, pb = pc - cost; a.push([n, pa]); b.push([n, pb]);
+    if (beA === null && pa >= 0) beA = n; if (pb >= 0) beB = n;
+    rows += `<tr><td>${n}</td><td>${Lab.money(cost, 0)}</td><td class="${pa >= 0 ? 'ok' : 'bad'}">${Lab.money(pa, 0)}</td><td class="${pb >= 0 ? 'ok' : 'bad'}">${Lab.money(pb, 0)}</td></tr>`;
+  }
+  $('lt').innerHTML = rows;
+  $('lmsg').innerHTML = `Per diem: each extra day earns ${Lab.money(pd, 0)} and costs ${Lab.money(dn, 0)}, so ${pd > dn ? 'longer stays raise profit' : 'longer stays do not raise profit'}${beA ? `; profitable from day ${beA}` : ''}. Per case: each extra day only adds cost, so ${beB ? `stays of up to ${beB} days are profitable` : 'no stay is profitable'}.`;
+  Lab.line($('lchart'), { series: [{ pts: a, color: Lab.C.blue, dots: true, label: 'per diem' }, { pts: b, color: Lab.C.amber, dots: true, label: 'per case' }], refs: [{ x1: 1, y1: 0, x2: 12, y2: 0 }], xmin: 1, xmax: 12, ymin: Math.min(...a.map(p => p[1]), ...b.map(p => p[1])), ymax: Math.max(...a.map(p => p[1]), ...b.map(p => p[1]), 100) * 1.1, xlabel: 'length of stay (days)', ylabel: 'profit per patient ($)' });
+}
+['d1','dn','pd','pc'].forEach(i => $(i).addEventListener('input', los)); los();
+const EP = [['Uncomplicated childbirth', 0.6, 300], ['Knee replacement', 2.9, 80], ['Pneumonia', 1.3, 150], ['Emergency department visit', 0.15, 4000], ['Complex cardiac surgery', 6.5, 20]];
+$('at').innerHTML = EP.map((e, i) => `<tr><td>${e[0]}</td><td><input type="number" id="w${i}" value="${e[1]}" step="0.05" style="width:70px"></td><td><input type="number" id="n${i}" value="${e[2]}" style="width:80px"></td><td id="v${i}"></td></tr>`).join('');
+function abf() {
+  const nep = +$('nep').value, eff = +$('eff').value / 100; $('effv').textContent = Math.round(eff * 100) + '%';
+  let tot = 0; const vals = [];
+  EP.forEach((e, i) => { const nw = (+$('w' + i).value) * (+$('n' + i).value); tot += nw; vals.push(nw * nep); $('v' + i).textContent = Lab.money(nw * nep, 0); });
+  $('anw').textContent = Lab.fmt(tot, 1); $('aval').textContent = Lab.money(tot * nep, 0);
+  const gap = tot * nep * (1 - eff);
+  $('amsg').innerHTML = gap >= 0 ? `The hospital's costs are below the efficient price: it keeps <b>${Lab.money(gap, 0)}</b>.` : `The hospital's costs are above the efficient price: the state must fund the gap of <b>${Lab.money(-gap, 0)}</b>, or the hospital must become more efficient.`;
+  Lab.bars($('achart'), { labels: EP.map(e => e[0].split(' ')[0]), values: vals.map(x => x / 1e6), vfmt: x => '$' + Lab.fmt(x, 2) + 'm', ylabel: 'value ($ million)' });
+}
+EP.forEach((e, i) => { $('w' + i).addEventListener('input', abf); $('n' + i).addEventListener('input', abf); });
+['nep','eff'].forEach(i => $(i).addEventListener('input', abf)); abf();
+function gp() {
+  const fee = +$('fee').value, cap = +$('cap').value, vc = +$('vc').value, vp = +$('vp').value, N = 1500; $('vpv').textContent = vp.toFixed(1);
+  const f = v => N * v * (fee - vc), c = v => N * (cap - v * vc);
+  $('iffs').textContent = Lab.money(f(vp), 0); $('icap').textContent = Lab.money(c(vp), 0);
+  $('imarg').innerHTML = `Fee-for-service: ${Lab.money(N * (fee - vc), 0)}; capitation: ${Lab.money(-N * vc, 0)}`;
+  const xs = Array.from({ length: 15 }, (_, i) => 1 + i * 0.5);
+  Lab.line($('gchart'), { series: [{ pts: xs.map(x => [x, f(x) / 1000]), color: Lab.C.blue, label: 'fee-for-service' }, { pts: xs.map(x => [x, c(x) / 1000]), color: Lab.C.teal, label: 'capitation' }], refs: [{ x1: 1, y1: 0, x2: 8, y2: 0 }], xmin: 1, xmax: 8, xlabel: 'visits per patient per year', ylabel: 'net income ($000)', points: [{ x: vp, y: f(vp) / 1000, color: Lab.C.blue }, { x: vp, y: c(vp) / 1000, color: Lab.C.teal }] });
+}
+['fee','cap','vc','vp'].forEach(i => $(i).addEventListener('input', gp)); gp();
+const M = ['Capitation', 'Fee-for-service', 'Line-item budget', 'Per diem', 'Case-based (DRG)'];
+Lab.quiz($('mq'), [
+ { q: 'A government wants to expand the number of services in an area where too few are provided.', opts: M, a: 1, why: 'Fee-for-service rewards each extra service, which raises activity and access.' },
+ { q: 'A country wants primary care practices to focus on prevention and keep enrolled patients healthy.', opts: M, a: 0, why: 'Capitation pays the same however many services are used, so prevention saves the practice money.' },
+ { q: 'The purchaser has very little administrative capacity and its main concern is to control total cost.', opts: M, a: 2, why: 'A line-item budget is simple and caps spending, although it gives no incentive for efficiency.' },
+ { q: 'Hospitals keep patients too long, and the payer wants shorter stays and lower cost per case.', opts: M, a: 4, why: 'A fixed payment per case makes each extra day a cost to the hospital.' },
+ { q: 'A payer is moving away from budgets towards output-based payment and has moderate capacity to measure activity.', opts: M, a: 3, why: 'Per diem payment is a simple output-based method, often used before case-based payment.' }
+]);
+</script>
+</body>
+</html>

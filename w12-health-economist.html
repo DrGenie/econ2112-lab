@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 12: Playing the Health Economist | ECON2112</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<p class="lead">A state health department has extra money to spend each year. You are its health economist. The five options below are those in the Week 12 slides (hypothetical data). Set the budget, the threshold and any equity weights, and decide what to fund. Options can be funded in part, in proportion to their cost and health gain.</p>
+<div class="grid">
+  <div class="card amber">
+    <div class="row">Budget $<input type="number" id="bud" value="10" step="0.5" style="width:70px"> million</div>
+    <label>Threshold (most you will pay per weighted QALY): <b id="lv"></b></label><input type="range" id="lam" min="10000" max="150000" step="5000" value="50000">
+    <table class="t"><thead><tr><th>Option</th><th>Cost ($m)</th><th>QALYs</th><th>Equity weight</th><th>Funded</th></tr></thead><tbody id="opt"></tbody></table>
+    <div class="row"><button class="btn" id="auto">Fund by cost per weighted QALY</button><button class="btn ghost" id="clear">Clear</button></div>
+    <p class="muted">Use the sliders in the last column to choose your own allocation (0 to 100% of each option), or let the page rank options for you.</p>
+  </div>
+  <div class="card">
+    <table class="t">
+      <tr><td>Budget used</td><td id="used"></td></tr>
+      <tr><td>QALYs gained</td><td id="qg"></td></tr>
+      <tr><td>Equity-weighted QALYs</td><td id="wq"></td></tr>
+      <tr><td>Average cost per QALY of your choices</td><td id="acq"></td></tr>
+    </table>
+    <div class="svgwrap" id="chart"></div>
+    <div id="advice"></div>
+  </div>
+</div>
+<div class="card" style="margin-top:14px">
+  <div class="label">Write the brief</div>
+  <ol><li><b>Recommendation</b> in one sentence.</li><li><b>Evidence</b>: costs, QALYs, cost per QALY, and the total health gained.</li><li><b>Opportunity cost</b>: what is not funded, and the health it would have produced.</li><li><b>Equity</b>: who benefits, and whether disadvantaged groups gain or lose.</li><li><b>Implementation</b>: payment rules, workforce, uptake and evaluation.</li><li><b>Uncertainty</b>: which assumptions would change the recommendation.</li></ol>
+  <textarea id="brief" rows="8" style="width:100%" placeholder="Draft your brief here. It is kept in this browser only."></textarea>
+</div>
+</main>
+<script src="assets/lab.js"></script>
+<script>
+Lab.header(12, 'Playing the Health Economist');
+const $ = id => document.getElementById(id);
+const O = [['A. Remote heart failure monitoring', 2.0, 80, 1.0, 'Uptake uncertain'], ['B. Rural mental health telehealth', 3.0, 75, 1.0, 'Rural, low-income users'], ['C. Hospital in the home', 4.0, 200, 1.0, 'Needs new payment rules'], ['D. Smoking cessation in pregnancy', 1.5, 100, 1.0, 'Benefits partly to children'], ['E. New cancer medicine', 6.0, 60, 1.0, 'Strong public demand']];
+$('opt').innerHTML = O.map((o, i) => `<tr><td>${o[0]}<br><span class="muted">${o[4]}</span></td><td><input type="number" id="c${i}" value="${o[1]}" step="0.1" style="width:64px"></td><td><input type="number" id="q${i}" value="${o[2]}" style="width:64px"></td><td><input type="number" id="w${i}" value="${o[3]}" step="0.1" min="0" style="width:58px"></td><td><input type="range" id="f${i}" min="0" max="1" step="0.05" value="0" style="width:90px"><br><span id="fv${i}"></span></td></tr>`).join('');
+const get = i => ({ c: +$('c' + i).value, q: +$('q' + i).value, w: +$('w' + i).value, f: +$('f' + i).value });
+function upd() {
+  const B = +$('bud').value, lam = +$('lam').value; $('lv').textContent = Lab.money(lam, 0);
+  let used = 0, qg = 0, wq = 0;
+  O.forEach((_, i) => { const x = get(i); used += x.c * x.f; qg += x.q * x.f; wq += x.q * x.w * x.f; $('fv' + i).textContent = Math.round(x.f * 100) + '%'; });
+  $('used').innerHTML = `<span class="${used <= B + 1e-9 ? 'ok' : 'bad'}">$${Lab.fmt(used, 2)}m of $${Lab.fmt(B, 2)}m</span>`;
+  $('qg').textContent = Lab.fmt(qg, 1); $('wq').textContent = Lab.fmt(wq, 1); $('acq').textContent = qg ? Lab.money(used * 1e6 / qg, 0) : '-';
+  Lab.bars($('chart'), { labels: O.map(o => o[0].split('.')[0]), values: O.map((_, i) => { const x = get(i); return x.q ? x.c * 1e6 / (x.q * x.w) : 0; }), colors: O.map((_, i) => { const x = get(i); return x.f > 0 ? Lab.C.leaf : Lab.C.slate; }), vfmt: v => '$' + Lab.fmt(v / 1000, 0) + 'k', ylabel: 'cost per weighted QALY', H: 260 });
+  const over = used > B + 1e-9, pricey = O.map((_, i) => get(i)).some(x => x.f > 0 && x.c * 1e6 / (x.q * x.w) > lam);
+  $('advice').innerHTML = used === 0 ? '<p class="muted">Choose options to fund with the sliders, or press the button to rank them.</p>' : over ? '<p class="bad">Your choices exceed the budget.</p>' : pricey ? '<p>At least one funded option costs more per weighted QALY than your threshold. The same money could buy more health elsewhere, or you are using a higher implicit threshold.</p>' : '<p class="ok">Your allocation is within budget and every funded option is below your threshold.</p>';
+}
+$('auto').onclick = () => {
+  let B = +$('bud').value; const lam = +$('lam').value;
+  const ord = O.map((_, i) => [i, get(i)]).filter(([, x]) => x.q > 0 && x.c > 0).sort((a, b) => a[1].c / (a[1].q * a[1].w) - b[1].c / (b[1].q * b[1].w));
+  O.forEach((_, i) => $('f' + i).value = 0);
+  ord.forEach(([i, x]) => { if (x.c * 1e6 / (x.q * x.w) > lam || B <= 0) return; const f = Math.min(1, B / x.c); $('f' + i).value = Math.floor(f * 20) / 20; B -= x.c * (Math.floor(f * 20) / 20); });
+  upd();
+};
+$('clear').onclick = () => { O.forEach((_, i) => $('f' + i).value = 0); upd(); };
+['bud','lam'].forEach(i => $(i).addEventListener('input', upd)); O.forEach((_, i) => ['c', 'q', 'w', 'f'].forEach(k => $(k + i).addEventListener('input', upd)));
+const br = $('brief'); br.value = Lab.store.get('brief', ''); br.addEventListener('input', () => Lab.store.set('brief', br.value));
+upd();
+</script>
+</body>
+</html>

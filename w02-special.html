@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 2: What Is Special about Health? | ECON2112</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="tabs">
+  <button data-tab="name">Name the failure</button>
+  <button data-tab="lemons">The market for lemons</button>
+  <button data-tab="institutions">Institutions</button>
+</div>
+
+<section class="panel" id="name">
+  <p class="lead">For each case, choose the market failure it illustrates best. Some cases could involve more than one; choose the main one.</p>
+  <div id="cases"></div>
+  <div class="card" id="nscore" style="margin-top:12px"></div>
+</section>
+
+<section class="panel" id="lemons">
+  <p class="lead">An insurer cannot tell its applicants apart, so it charges everyone the average expected cost of the people it insured last year. Ten groups of equal size have expected annual costs from $500 to $9,500. Each person buys only if the premium is no more than her expected cost plus a risk premium. Press <b>Next year</b> to see what happens.</p>
+  <div class="grid">
+    <div class="card amber">
+      <label>Risk premium (extra a person will pay above her expected cost): <b id="rpv"></b></label><input type="range" id="rp" min="0" max="60" step="5" value="20">
+      <div class="row"><button class="btn" id="next">Next year</button><button class="btn ghost" id="reset">Start again</button></div>
+      <table class="t"><thead><tr><th>Year</th><th>Premium</th><th>Groups insured</th><th>Average cost of insured</th></tr></thead><tbody id="lt"></tbody></table>
+      <p id="lmsg"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="lchart"></div><p class="muted">Bars: expected cost of each group. Green bars are insured this year at the premium shown by the dashed line.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="institutions">
+  <p class="lead">Arrow argued that non-market institutions develop where markets fail. Match each institution with the main market failure it addresses, then check your answers.</p>
+  <div class="card"><table class="t" id="it"></table>
+  <div class="row"><button class="btn" id="icheck">Check</button></div><div id="iout"></div></div>
+</section>
+</main>
+<script src="assets/lab.js"></script>
+<script>
+Lab.header(2, 'What Is Special about Health?');
+Lab.tabs();
+const $ = id => document.getElementById(id);
+// ---------- name the failure ----------
+const F = ['Moral hazard', 'Adverse selection', 'Principal-agent problem', 'Externality', 'Market power'];
+const CASES = [
+ ['A man with a family history of heart disease buys the most generous hospital cover available.', 1, 'He knows more about his risk than the insurer: hidden information before the contract.'],
+ ['After buying insurance with no excess, a patient asks for a scan for minor back pain "just in case".', 0, 'Insurance lowers the price at the point of care, so use rises: ex post moral hazard.'],
+ ['A surgeon paid per procedure recommends an operation that a fully informed patient would decline.', 2, 'The agent (surgeon) has more information and a financial interest that differs from the principal (patient).'],
+ ['A parent does not vaccinate a child, and a measles outbreak follows in the school.', 3, 'The decision affects third parties: a negative externality of not vaccinating.'],
+ ['The only hospital in a regional town negotiates high prices with private insurers.', 4, 'With no competitor nearby, the hospital has market power (local monopoly).'],
+ ['A skier with full insurance takes more risks on the slopes.', 0, 'Less care before an illness or injury because its cost is covered: ex ante moral hazard.'],
+ ['People join private hospital cover just before a planned pregnancy and cancel afterwards.', 1, 'They use private information about a known future cost: "hit and run" selection.'],
+ ['A company holds a patent on the only effective medicine for a rare disease.', 4, 'A patent gives a temporary legal monopoly.'],
+ ['Overuse of antibiotics speeds up the spread of resistant bacteria.', 3, 'Each prescription imposes a cost on others in the future: a negative externality.'],
+ ['A GP orders more follow-up visits after a cut in the Medicare fee.', 2, 'Target income behaviour: the agent uses an information advantage to maintain income.'],
+ ['Smokers who expect high medical costs are more likely to buy insurance at an average premium.', 1, 'High-risk people are more likely to buy at a premium based on average risk.'],
+ ['Three private insurers together hold most of the national market.', 4, 'A few large sellers: oligopoly.']
+];
+let ans = {};
+$('cases').innerHTML = CASES.map((c, i) => `<div class="card" style="margin-bottom:10px"><div class="label">Case ${i + 1}</div><p>${c[0]}</p><div class="row">${F.map((f, j) => `<button class="qopt" data-i="${i}" data-j="${j}">${f}</button>`).join('')}</div><div id="fb${i}"></div></div>`).join('');
+document.querySelectorAll('#cases .qopt').forEach(b => b.onclick = () => {
+  const i = +b.dataset.i, j = +b.dataset.j; if (ans[i] !== undefined) return; ans[i] = j;
+  const box = b.closest('.card'); box.querySelectorAll('.qopt').forEach(x => { x.disabled = true; if (+x.dataset.j === CASES[i][1]) x.classList.add('right'); });
+  if (j !== CASES[i][1]) b.classList.add('wrong');
+  $('fb' + i).innerHTML = `<p class="${j === CASES[i][1] ? 'ok' : 'bad'}">${j === CASES[i][1] ? 'Correct.' : 'The best answer is ' + F[CASES[i][1]] + '.'}</p><p class="muted">${CASES[i][2]}</p>`;
+  const n = Object.keys(ans).length, k = Object.keys(ans).filter(x => ans[x] === CASES[x][1]).length;
+  $('nscore').innerHTML = `<div class="label">Score</div><p class="big blue">${k} / ${n}</p>${n === CASES.length ? '<p class="muted">Moral hazard is hidden action after the contract; adverse selection is hidden information before it; the principal-agent problem is about delegated decisions.</p>' : ''}`;
+});
+$('nscore').innerHTML = '<div class="label">Score</div><p class="muted">Answer the cases above.</p>';
+// ---------- lemons ----------
+const COSTS = Array.from({ length: 10 }, (_, i) => 500 + 1000 * i);
+let year, prem, hist;
+function reset() { year = 0; prem = COSTS.reduce((a, b) => a + b) / 10; hist = []; step(true); }
+function step(first) {
+  const rp = +$('rp').value / 100; $('rpv').textContent = Math.round(rp * 100) + '%';
+  if (!first) {
+    const ins = COSTS.filter(c => prem <= c * (1 + rp));
+    if (!ins.length) { $('lmsg').innerHTML = '<b>No one buys. The market has collapsed.</b>'; return; }
+    prem = ins.reduce((a, b) => a + b) / ins.length;
+  }
+  year++;
+  const ins = COSTS.filter(c => prem <= c * (1 + rp));
+  const avg = ins.length ? ins.reduce((a, b) => a + b) / ins.length : 0;
+  hist.push([year, prem, ins.length, avg]);
+  $('lt').innerHTML = hist.map(h => `<tr><td>${h[0]}</td><td>${Lab.money(h[1], 0)}</td><td>${h[2]} of 10</td><td>${h[2] ? Lab.money(h[3], 0) : '-'}</td></tr>`).join('');
+  const stable = ins.length && Math.abs(avg - prem) < 1;
+  $('lmsg').innerHTML = stable ? `The pool is stable: the premium equals the average cost of those who buy. Only ${ins.length} of 10 groups are insured.` : ins.length ? 'At this premium, the low-cost groups leave. Next year the insurer must charge the average cost of those who stay.' : '<b>No one buys. The market has collapsed.</b>';
+  Lab.bars($('lchart'), { labels: COSTS.map(c => '$' + c / 1000 + 'k'), values: COSTS, colors: COSTS.map(c => prem <= c * (1 + rp) ? Lab.C.leaf : Lab.C.slate), vfmt: () => '', ylabel: 'expected cost ($)', ymax: 11000 });
+  const s = $('lchart').querySelector('svg'), y = 320 - 46 - prem / 11000 * (320 - 14 - 46);
+  Lab.add(s, 'line', { x1: 52, x2: 628, y1: y, y2: y, stroke: Lab.C.brick, 'stroke-dasharray': '6 4', 'stroke-width': 2 });
+  Lab.add(s, 'text', { x: 60, y: y - 6, 'font-size': 12, fill: Lab.C.brick, 'font-weight': 600 }, 'premium ' + Lab.money(prem, 0));
+}
+$('next').onclick = () => step(false); $('reset').onclick = reset; $('rp').addEventListener('input', reset); reset();
+// ---------- institutions ----------
+const INST = [['Professional licensure', 'Asymmetric information about quality'], ['Not-for-profit status of hospitals', 'Agency problem: limits the gain from exploiting patients'], ['Compulsory public insurance', 'Uncertainty and adverse selection'], ['Free childhood vaccination', 'Positive externality'], ['Regulated prices for medicines', 'Market power of sellers'], ['Rules that limit the number of new hospitals', 'Supplier-induced demand and duplication']];
+const OPTS = INST.map(x => x[1]).slice().sort();
+$('it').innerHTML = '<tr><th>Institution</th><th>Main failure addressed</th></tr>' + INST.map((x, i) => `<tr><td>${x[0]}</td><td><select id="s${i}"><option value="">Choose</option>${OPTS.map(o => `<option>${o}</option>`).join('')}</select></td></tr>`).join('');
+$('icheck').onclick = () => {
+  let k = 0; INST.forEach((x, i) => { const ok = $('s' + i).value === x[1]; if (ok) k++; $('s' + i).style.borderColor = ok ? 'var(--leaf)' : 'var(--brick)'; });
+  $('iout').innerHTML = `<p><b>${k} of ${INST.length}</b> correct.</p><p class="muted">Each institution has a cost: licensing restricts entry, not-for-profit status weakens incentives for efficiency, price regulation may not reflect costs, and limits on supply can create waiting lists.</p>`;
+};
+</script>
+</body>
+</html>

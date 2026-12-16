@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 5: Demand and Supply for Health Insurance | ECON2112</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="tabs">
+  <button data-tab="eu">Expected utility</button>
+  <button data-tab="moral">Moral hazard</button>
+  <button data-tab="spiral">Death spiral</button>
+  <button data-tab="phi">Australian incentives</button>
+</div>
+
+<section class="panel" id="eu">
+  <p class="lead">A person with income y faces a probability p of an illness that costs L. With utility u(y) = y<sup>1&minus;r</sup>, where r measures risk aversion (r = 0.5 is the square root, r = 1 the logarithm), find the fair premium, the certainty equivalent and the most she would pay for full insurance.</p>
+  <div class="grid">
+    <div class="card plum">
+      <div class="row">Income $<input type="number" id="y" value="40000" style="width:100px"> Loss $<input type="number" id="L" value="20000" style="width:100px"></div>
+      <label>Probability of illness p = <b id="pv"></b></label><input type="range" id="p" min="0.01" max="0.6" step="0.01" value="0.1">
+      <label>Risk aversion r = <b id="rv"></b></label><input type="range" id="r" min="0" max="3" step="0.1" value="0.5">
+      <div class="row">Insurer's loading <input type="number" id="ld" value="10" style="width:60px">% of expected claims</div>
+      <table class="t" style="margin-top:8px">
+        <tr><td>Fair premium (expected loss)</td><td id="fp"></td></tr>
+        <tr><td>Expected utility without insurance</td><td id="euv"></td></tr>
+        <tr><td>Certainty equivalent</td><td id="ce"></td></tr>
+        <tr><td>Maximum premium she will pay</td><td id="mp"></td></tr>
+        <tr><td>Risk premium</td><td id="rpm"></td></tr>
+        <tr><td>Premium charged with the loading</td><td id="lp"></td></tr>
+      </table>
+      <p id="buy"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="uchart"></div><p class="muted">Blue: utility of income. Dashed: the chord between the sick and healthy outcomes; expected utility without insurance lies on it (red). Green: the certainty equivalent. The horizontal gap between them is the risk premium.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="moral">
+  <p class="lead">Demand for visits is P = a &minus; bQ, and each visit costs MC to provide. With coinsurance c, the patient pays c &times; MC per visit, so she uses more visits than is efficient. The shaded triangle is the welfare loss: care that costs more than it is worth to her.</p>
+  <div class="grid">
+    <div class="card amber">
+      <div class="row">a $<input type="number" id="ma" value="200" style="width:80px"> b <input type="number" id="mb" value="20" style="width:70px"> MC $<input type="number" id="mc" value="100" style="width:80px"></div>
+      <label>Coinsurance rate c = <b id="cv"></b></label><input type="range" id="c" min="0" max="1" step="0.05" value="0">
+      <table class="t">
+        <tr><td>Efficient visits (price = MC)</td><td id="q0"></td></tr>
+        <tr><td>Visits with coinsurance c</td><td id="q1"></td></tr>
+        <tr><td>Welfare loss</td><td id="wl"></td></tr>
+        <tr><td>Insurer's spending per person</td><td id="isp"></td></tr>
+      </table>
+      <p class="muted">Nyman (1999): part of the extra care may be efficient, because insurance transfers income to people when they are sick. The triangle measures the loss only if the demand curve measures the true value of care.</p>
+    </div>
+    <div class="card"><div class="svgwrap" id="mchart"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="spiral">
+  <p class="lead">An insurer must charge one premium to everyone. Members' expected costs are spread evenly between a low and a high value. Each member stays only if the premium is no more than her expected cost plus a risk premium. Each year the insurer resets the premium to the average cost of those who stayed, plus its loading.</p>
+  <div class="grid">
+    <div class="card brick">
+      <div class="row">Lowest cost $<input type="number" id="lo" value="500" style="width:90px"> Highest cost $<input type="number" id="hi" value="8000" style="width:90px"></div>
+      <label>Risk premium: <b id="srv"></b></label><input type="range" id="sr" min="0" max="80" step="5" value="25">
+      <label>Loading: <b id="slv"></b></label><input type="range" id="sl" min="0" max="30" step="1" value="10">
+      <div class="row"><button class="btn" id="srun">Run ten years</button></div>
+      <p id="smsg"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="schart"></div><p class="muted">Blue: share of the population insured. Red: premium as a share of the highest cost.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="phi">
+  <p class="lead">Australia encourages private hospital cover with the Medicare Levy Surcharge (MLS) for higher earners without cover, and Lifetime Health Cover (LHC) loadings for people who join after age 31. Compare the cost of buying cover with the cost of not buying it.</p>
+  <div class="grid">
+    <div class="card teal">
+      <div class="row"><select id="yr"><option value="2627">2026-27 thresholds</option><option value="2526">2025-26 thresholds</option></select>
+      <select id="fam"><option value="s">Single</option><option value="f">Family or couple</option></select></div>
+      <div class="row">Income for MLS purposes $<input type="number" id="inc" value="120000" style="width:110px"></div>
+      <div class="row">Dependent children <input type="number" id="kids" value="0" min="0" style="width:60px"></div>
+      <div class="row">Age when first taking hospital cover <input type="number" id="age" value="35" style="width:60px"></div>
+      <div class="row">Annual premium for the cheapest eligible hospital policy $<input type="number" id="hp" value="1300" style="width:90px"></div>
+      <table class="t">
+        <tr><td>MLS tier and rate</td><td id="tier"></td></tr>
+        <tr><td>MLS payable without cover</td><td id="mls"></td></tr>
+        <tr><td>LHC loading</td><td id="lhc"></td></tr>
+        <tr><td>Premium with loading (before any rebate)</td><td id="hpl"></td></tr>
+      </table>
+      <p id="phimsg"></p>
+      <p class="muted">Thresholds: ATO, <em>Medicare levy surcharge income, thresholds and rates</em>. The family threshold rises by $1,500 for each dependent child after the first. LHC: 2% of the premium for each year over 30 at joining, up to 70%, removed after 10 years of continuous cover. The premium is an example; prices vary. This is a teaching tool, not tax advice.</p>
+    </div>
+    <div class="card"><div class="svgwrap" id="pchart"></div><p class="muted">MLS payable without cover, by income (single, selected year), compared with the premium with loading.</p></div>
+  </div>
+</section>
+</main>
+<script src="assets/lab.js"></script>
+<script>
+Lab.header(5, 'Demand and Supply for Health Insurance');
+Lab.tabs();
+const $ = id => document.getElementById(id);
+// ---------- EU ----------
+// u = x^(1-r) for r < 1 (r = 0.5 gives the square root), log x for r = 1, -x^(1-r) for r > 1
+function U(x, r) { x = Math.max(1, x); return Math.abs(r - 1) < 1e-9 ? Math.log(x) : r < 1 ? Math.pow(x, 1 - r) : -Math.pow(x, 1 - r); }
+function Ui(u, r) { return Math.abs(r - 1) < 1e-9 ? Math.exp(u) : r < 1 ? Math.pow(Math.max(1e-12, u), 1 / (1 - r)) : Math.pow(Math.max(1e-300, -u), 1 / (1 - r)); }
+function eu() {
+  const y = +$('y').value, L = Math.min(+$('L').value, y - 1), p = +$('p').value, r = +$('r').value, ld = +$('ld').value / 100;
+  $('pv').textContent = p.toFixed(2); $('rv').textContent = r.toFixed(1);
+  const fair = p * L, e = (1 - p) * U(y, r) + p * U(y - L, r), ce = Ui(e, r), maxp = y - ce, prem = fair * (1 + ld);
+  $('fp').textContent = Lab.money(fair, 0); $('euv').textContent = Lab.fmt(e, 4); $('ce').textContent = Lab.money(ce, 0);
+  $('mp').textContent = Lab.money(maxp, 0); $('rpm').textContent = Lab.money(maxp - fair, 0); $('lp').textContent = Lab.money(prem, 0);
+  $('buy').innerHTML = r === 0 ? 'With r = 0 she is risk neutral: she will pay no more than the fair premium.' : prem <= maxp ? `<span class="ok">She buys.</span> The premium (${Lab.money(prem, 0)}) is below the most she will pay.` : `<span class="bad">She does not buy.</span> The loading pushes the premium above the most she will pay.`;
+  const lo = (y - L) * 0.85, hi = y * 1.05;
+  const pts = Array.from({ length: 100 }, (_, i) => { const x = lo + (hi - lo) * i / 99; return [x / 1000, U(x, r)]; });
+  const ys = pts.map(q => q[1]);
+  Lab.line($('uchart'), { series: [{ pts, color: Lab.C.blue }], refs: [{ x1: (y - L) / 1000, y1: U(y - L, r), x2: y / 1000, y2: U(y, r), color: Lab.C.slate }], ymin: Math.min(...ys), ymax: Math.max(...ys), xlabel: 'income ($000)', ylabel: 'utility', yfmt: v => '', points: [{ x: (y - fair) / 1000, y: e, color: Lab.C.brick, label: 'E(y)' }, { x: ce / 1000, y: e, color: Lab.C.leaf, label: 'CE' }] });
+}
+['y','L','p','r','ld'].forEach(i => $(i).addEventListener('input', eu)); eu();
+// ---------- moral hazard ----------
+function mh() {
+  const a = +$('ma').value, b = +$('mb').value, mc = +$('mc').value, c = +$('c').value; $('cv').textContent = Math.round(c * 100) + '%';
+  if (!(b > 0) || mc >= a) return;
+  const q0 = (a - mc) / b, q1 = (a - c * mc) / b, wl = 0.5 * (q1 - q0) * (mc - c * mc);
+  $('q0').textContent = Lab.fmt(q0, 2); $('q1').textContent = Lab.fmt(q1, 2); $('wl').textContent = Lab.money(wl, 2); $('isp').textContent = Lab.money((1 - c) * mc * q1, 0);
+  const qmax = a / b;
+  const r = Lab.line($('mchart'), { series: [{ pts: [[0, a], [qmax, 0]], color: Lab.C.blue, label: 'demand' }, { pts: [[0, mc], [qmax, mc]], color: Lab.C.brick, label: 'marginal cost' }, { pts: [[0, c * mc], [qmax, c * mc]], color: Lab.C.amber, dash: '5 4', label: 'price paid by patient' }], xmin: 0, xmax: qmax, ymin: 0, ymax: a * 1.05, xlabel: 'visits', ylabel: '$ per visit' });
+  Lab.add(r.s, 'path', { d: `M${r.X(q0)} ${r.Y(mc)} L${r.X(q1)} ${r.Y(c * mc)} L${r.X(q1)} ${r.Y(mc)} Z`, fill: Lab.C.brick, 'fill-opacity': .25 });
+}
+['ma','mb','mc','c'].forEach(i => $(i).addEventListener('input', mh)); mh();
+// ---------- spiral ----------
+function spiral() {
+  const lo = +$('lo').value, hi = +$('hi').value, rp = +$('sr').value / 100, ld = +$('sl').value / 100;
+  $('srv').textContent = Math.round(rp * 100) + '%'; $('slv').textContent = Math.round(ld * 100) + '%';
+  const N = 1000, costs = Array.from({ length: N }, (_, i) => lo + (hi - lo) * (i + 0.5) / N);
+  let prem = (lo + hi) / 2 * (1 + ld); const sh = [], pr = []; let msg = '';
+  for (let t = 0; t <= 10; t++) {
+    const ins = costs.filter(c => prem <= c * (1 + rp));
+    sh.push([t, ins.length / N]); pr.push([t, Math.min(1.2, prem / hi)]);
+    if (!ins.length) { msg = `In year ${t} no one buys: the market has collapsed.`; break; }
+    const np = ins.reduce((a, b) => a + b, 0) / ins.length * (1 + ld);
+    if (Math.abs(np - prem) < 0.5) { msg = `The pool stabilises in year ${t} with ${Lab.pct(ins.length / N, 0)} insured at a premium of ${Lab.money(prem, 0)}.`; break; }
+    prem = np;
+  }
+  $('smsg').textContent = msg || `After ten years, ${Lab.pct(sh[sh.length - 1][1], 0)} are insured at a premium of ${Lab.money(prem, 0)}.`;
+  Lab.line($('schart'), { series: [{ pts: sh, color: Lab.C.blue, dots: true, label: 'share insured' }, { pts: pr, color: Lab.C.brick, dots: true, label: 'premium / highest cost' }], xmin: 0, xmax: 10, ymin: 0, ymax: 1.2, xlabel: 'year', ylabel: 'share', yfmt: v => Lab.fmt(v * 100, 0) + '%' });
+}
+['lo','hi','sr','sl'].forEach(i => $(i).addEventListener('input', spiral)); $('srun').onclick = spiral; spiral();
+// ---------- PHI incentives ----------
+const TH = { '2627': [105000, 123000, 164000], '2526': [101000, 118000, 158000] }, RATES = [0, 0.01, 0.0125, 0.015];
+function mlsRate(inc, yr, fam, kids) {
+  let t = TH[yr].slice(); if (fam === 'f') { const add = Math.max(0, kids - 1) * 1500; t = t.map(x => 2 * x + add); }
+  const k = inc <= t[0] ? 0 : inc <= t[1] ? 1 : inc <= t[2] ? 2 : 3; return [k, RATES[k]];
+}
+function phi() {
+  const yr = $('yr').value, fam = $('fam').value, inc = +$('inc').value, kids = +$('kids').value, age = +$('age').value, hp = +$('hp').value;
+  const [k, r] = mlsRate(inc, yr, fam, kids), mls = r * inc;
+  const load = age <= 31 ? 0 : Math.min(0.7, 0.02 * (age - 30));
+  $('tier').textContent = (k === 0 ? 'Base tier' : 'Tier ' + k) + ', ' + Lab.pct(r, 2);
+  $('mls').textContent = Lab.money(mls, 0); $('lhc').textContent = Lab.pct(load, 0) + (load ? ', removed after 10 years of continuous cover' : '');
+  $('hpl').textContent = Lab.money(hp * (1 + load), 0);
+  $('phimsg').innerHTML = mls === 0 ? 'At this income no surcharge is payable, so the surcharge gives no reason to buy cover.' : mls >= hp * (1 + load) ? `<span class="ok">Buying cover costs less than the surcharge</span> (${Lab.money(hp * (1 + load), 0)} against ${Lab.money(mls, 0)}).` : `The surcharge (${Lab.money(mls, 0)}) is less than the premium (${Lab.money(hp * (1 + load), 0)}). The difference is the net cost of cover, to be weighed against its benefits.`;
+  const pts = []; for (let x = 80000; x <= 200000; x += 500) pts.push([x / 1000, mlsRate(x, yr, 's', 0)[1] * x]);
+  Lab.line($('pchart'), { series: [{ pts, color: Lab.C.teal, label: 'MLS without cover' }, { pts: [[80, hp * (1 + load)], [200, hp * (1 + load)]], color: Lab.C.brick, dash: '5 4', label: 'premium with loading' }], xmin: 80, xmax: 200, ymin: 0, xlabel: 'income ($000)', ylabel: '$ per year', points: fam === 's' ? [{ x: inc / 1000, y: mls, color: Lab.C.plum, label: 'you' }] : [] });
+}
+['yr','fam','inc','kids','age','hp'].forEach(i => $(i).addEventListener('input', phi)); phi();
+</script>
+</body>
+</html>

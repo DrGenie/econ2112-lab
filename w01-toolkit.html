@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 1: The Microeconomics Toolkit | ECON2112</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="tabs">
+  <button data-tab="elasticity">Elasticity</button>
+  <button data-tab="optimum">Consumer optimum</button>
+  <button data-tab="margin">The margin</button>
+</div>
+
+<section class="panel" id="elasticity">
+  <p class="lead">Enter two prices and the quantities demanded at each. The page calculates the simple elasticity from each starting point and the arc (midpoint) elasticity, which is the same in both directions.</p>
+  <div class="grid">
+    <div class="card amber">
+      <div class="row">P<sub>1</sub> $<input type="number" id="p1" value="10" style="width:90px"> Q<sub>1</sub> <input type="number" id="q1" value="120" style="width:90px"></div>
+      <div class="row">P<sub>2</sub> $<input type="number" id="p2" value="20" style="width:90px"> Q<sub>2</sub> <input type="number" id="q2" value="100" style="width:90px"></div>
+      <table class="t" style="margin-top:8px">
+        <tr><td>Simple elasticity, starting from P<sub>1</sub></td><td id="e1"></td></tr>
+        <tr><td>Simple elasticity, starting from P<sub>2</sub></td><td id="e2"></td></tr>
+        <tr><td>Arc elasticity</td><td id="ea"></td></tr>
+        <tr><td>Demand is</td><td id="cls"></td></tr>
+      </table>
+      <p class="muted" id="ework"></p>
+    </div>
+    <div class="card">
+      <div class="label">RAND Health Insurance Experiment</div>
+      <p>Average spending per person by coinsurance rate, in 2011 US dollars (Aron-Dine, Einav and Finkelstein, 2013). Choose two plans to load their figures into the calculator; the coinsurance rate is used as the price.</p>
+      <div class="svgwrap" id="randchart"></div>
+      <div class="row">
+        <select id="ra"><option value="25">25% plan</option><option value="50">50% plan</option><option value="95">95% plan</option></select>
+        <select id="rb"><option value="25">25% plan</option><option value="50">50% plan</option><option value="95" selected>95% plan</option></select>
+        <button class="btn" id="useRand">Use these plans</button>
+      </div>
+      <p class="muted">The free care plan has a price of zero, so a percentage change from it cannot be calculated. The 50% plan spent slightly more than the 25% plan; small groups and chance can produce such reversals.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="optimum">
+  <p class="lead">A patient divides a health budget between GP visits (m) and nurse practitioner visits (n). Her utility is U = m<sup>a</sup> n<sup>1&minus;a</sup>, where a is the weight she places on GP visits. Move the slider to choose a bundle on the budget line, and compare it with the optimum.</p>
+  <div class="grid">
+    <div class="card plum">
+      <div class="row">Budget $<input type="number" id="y" value="600" style="width:90px"></div>
+      <div class="row">Price of a GP visit $<input type="number" id="pm" value="75" style="width:80px"> Price of an NP visit $<input type="number" id="pn" value="50" style="width:80px"></div>
+      <label>Weight on GP visits a = <b id="av"></b></label><input type="range" id="a" min="0.1" max="0.9" step="0.05" value="0.5">
+      <label>Your bundle: share of budget on GP visits = <b id="sv"></b></label><input type="range" id="s" min="0.02" max="0.98" step="0.01" value="0.8">
+      <table class="t" style="margin-top:8px">
+        <tr><th></th><th>GP visits</th><th>NP visits</th><th>Utility</th><th>MU/P ratio (GP : NP)</th></tr>
+        <tr><td>Your bundle</td><td id="bm"></td><td id="bn"></td><td id="bu"></td><td id="br"></td></tr>
+        <tr><td>Optimum</td><td id="om"></td><td id="on"></td><td id="ou"></td><td id="or"></td></tr>
+      </table>
+      <p class="muted" id="oadv"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="ochart"></div><p class="muted">Red: budget line. Blue: indifference curve through the optimum. Grey: indifference curve through your bundle. At the optimum the two curves touch and MU<sub>m</sub>/P<sub>m</sub> = MU<sub>n</sub>/P<sub>n</sub>.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="margin">
+  <p class="lead">A health service screens 10,000 people for a disease and can repeat the test up to six times. Each extra round finds fewer new cases. The numbers are illustrative. Set the value the service places on detecting one case, and find how many rounds to fund.</p>
+  <div class="grid">
+    <div class="card teal">
+      <label>Value of detecting one case: <b id="vv"></b></label><input type="range" id="v" min="5000" max="200000" step="5000" value="50000">
+      <table class="t" style="margin-top:8px"><thead><tr><th>Rounds</th><th>Total cases</th><th>Total cost</th><th>Average cost per case</th><th>Marginal cost per extra case</th><th>Worth it?</th></tr></thead><tbody id="mt"></tbody></table>
+      <p id="madv"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="mchart"></div><p class="muted">Bars: marginal cost per extra case found by each round; very high bars are cut off at the top of the chart. The dashed line is the value of one case detected. Fund each round whose marginal cost is below the line.</p></div>
+  </div>
+</section>
+</main>
+<script src="assets/lab.js"></script>
+<script>
+Lab.header(1, 'The Microeconomics Toolkit');
+Lab.tabs();
+const $ = id => document.getElementById(id);
+// ---------- elasticity ----------
+const RAND = { 0: 2170, 25: 1522, 50: 1635, 95: 1325 };
+Lab.bars($('randchart'), { labels: ['Free', '25%', '50%', '95%'], values: [2170, 1522, 1635, 1325], vfmt: v => '$' + Lab.fmt(v, 0), ylabel: 'spending per person ($)', H: 240, colors: [Lab.C.blue, Lab.C.amber, Lab.C.amber, Lab.C.amber] });
+function el() {
+  const p1 = +$('p1').value, q1 = +$('q1').value, p2 = +$('p2').value, q2 = +$('q2').value;
+  if (!p1 || !p2 || !q1 || !q2 || p1 === p2) { ['e1','e2','ea','cls'].forEach(i => $(i).textContent = '-'); $('ework').textContent = 'Enter two different, non-zero prices and quantities.'; return; }
+  const e1 = ((q2 - q1) / q1) / ((p2 - p1) / p1), e2 = ((q1 - q2) / q2) / ((p1 - p2) / p2);
+  const ea = ((q2 - q1) / ((q1 + q2) / 2)) / ((p2 - p1) / ((p1 + p2) / 2));
+  $('e1').textContent = Lab.fmt(e1, 3); $('e2').textContent = Lab.fmt(e2, 3); $('ea').textContent = Lab.fmt(ea, 3);
+  const a = Math.abs(ea);
+  $('cls').textContent = ea > 0 ? 'upward sloping (unusual)' : a < 1 ? 'inelastic (|e| < 1)' : a > 1 ? 'elastic (|e| > 1)' : 'unit elastic';
+  $('ework').innerHTML = `Arc: (${q2} &minus; ${q1}) / ${Lab.fmt((q1 + q2) / 2, 1)} = ${Lab.fmt((q2 - q1) / ((q1 + q2) / 2), 3)}; (${p2} &minus; ${p1}) / ${Lab.fmt((p1 + p2) / 2, 2)} = ${Lab.fmt((p2 - p1) / ((p1 + p2) / 2), 3)}; ratio = ${Lab.fmt(ea, 3)}.`;
+}
+['p1','q1','p2','q2'].forEach(i => $(i).addEventListener('input', el)); el();
+$('useRand').onclick = () => { const a = +$('ra').value, b = +$('rb').value; if (a === b) return; $('p1').value = a / 100; $('q1').value = RAND[a]; $('p2').value = b / 100; $('q2').value = RAND[b]; el(); };
+// ---------- optimum ----------
+function opt() {
+  const Y = +$('y').value, pm = +$('pm').value, pn = +$('pn').value, a = +$('a').value, s = +$('s').value;
+  $('av').textContent = a.toFixed(2); $('sv').textContent = Math.round(s * 100) + '%';
+  if (!(Y > 0 && pm > 0 && pn > 0)) return;
+  const U = (m, n) => Math.pow(m, a) * Math.pow(n, 1 - a);
+  const om = a * Y / pm, on = (1 - a) * Y / pn, ou = U(om, on);
+  const bm = s * Y / pm, bn = (1 - s) * Y / pn, bu = U(bm, bn);
+  const ratio = (m, n) => ((a * U(m, n) / m) / pm) / (((1 - a) * U(m, n) / n) / pn);
+  $('bm').textContent = Lab.fmt(bm, 2); $('bn').textContent = Lab.fmt(bn, 2); $('bu').textContent = Lab.fmt(bu, 3); $('br').textContent = Lab.fmt(ratio(bm, bn), 2);
+  $('om').textContent = Lab.fmt(om, 2); $('on').textContent = Lab.fmt(on, 2); $('ou').textContent = Lab.fmt(ou, 3); $('or').textContent = '1.00';
+  const r = ratio(bm, bn);
+  $('oadv').textContent = Math.abs(r - 1) < 0.02 ? 'Your bundle is at the optimum.' : r > 1 ? 'The last dollar spent on GP visits gives more utility than the last dollar on NP visits: move spending towards GP visits.' : 'The last dollar spent on NP visits gives more utility: move spending towards NP visits.';
+  const xmax = Y / pm * 1.05, ymax = Y / pn * 1.05;
+  const ic = (u) => Array.from({ length: 120 }, (_, i) => { const m = xmax * (0.02 + 0.98 * i / 119); return [m, Math.pow(u / Math.pow(m, a), 1 / (1 - a))]; }).filter(p => p[1] <= ymax * 1.5);
+  Lab.line($('ochart'), { series: [{ pts: [[0, Y / pn], [Y / pm, 0]], color: Lab.C.brick }, { pts: ic(ou), color: Lab.C.blue }, { pts: ic(bu), color: Lab.C.slate, dash: '5 4' }], xmin: 0, xmax, ymin: 0, ymax, xlabel: 'GP visits (m)', ylabel: 'NP visits (n)', points: [{ x: om, y: on, color: Lab.C.blue, label: 'optimum' }, { x: bm, y: bn, color: Lab.C.slate, label: 'your bundle' }] });
+}
+['y','pm','pn','a','s'].forEach(i => $(i).addEventListener('input', opt)); opt();
+// ---------- margin ----------
+const CASES = [60.0, 66.0, 68.4, 69.3, 69.6, 69.7], COST = [80000, 110000, 135000, 155000, 172000, 186000];
+function mar() {
+  const v = +$('v').value; $('vv').textContent = Lab.money(v, 0);
+  let rows = '', best = 0; const mcs = [];
+  for (let k = 0; k < 6; k++) {
+    const dc = k ? CASES[k] - CASES[k - 1] : CASES[0], dC = k ? COST[k] - COST[k - 1] : COST[0], mc = dC / dc; mcs.push(mc);
+    const ok = mc <= v; if (ok && best === k) best = k + 1;
+    rows += `<tr><td>${k + 1}</td><td>${Lab.fmt(CASES[k], 1)}</td><td>${Lab.money(COST[k], 0)}</td><td>${Lab.money(COST[k] / CASES[k], 0)}</td><td>${Lab.money(mc, 0)}</td><td>${ok ? '<span class="ok">yes</span>' : '<span class="bad">no</span>'}</td></tr>`;
+  }
+  $('mt').innerHTML = rows;
+  $('madv').innerHTML = `Fund <b>${best}</b> round${best === 1 ? '' : 's'}. The average cost per case for all six rounds is only ${Lab.money(COST[5] / CASES[5], 0)}, yet the sixth round costs ${Lab.money(mcs[5], 0)} per extra case. Decisions should be made at the margin.`;
+  Lab.bars($('mchart'), { labels: ['1', '2', '3', '4', '5', '6'], values: mcs.map(x => Math.min(x, v * 2.2)), vfmt: (x) => '', ymax: v * 2.3, ylabel: 'marginal cost per extra case ($)', xlabel: 'screening round', colors: mcs.map(x => x <= v ? Lab.C.leaf : Lab.C.brick) });
+  const s = $('mchart').querySelector('svg'); const H = 320, m = { t: 14, b: 46 }; const y = H - m.b - (v / (v * 2.3)) * (H - m.t - m.b);
+  Lab.add(s, 'line', { x1: 52, x2: 628, y1: y, y2: y, stroke: Lab.C.slate, 'stroke-dasharray': '6 4', 'stroke-width': 1.5 });
+}
+$('v').addEventListener('input', mar); mar();
+</script>
+</body>
+</html>

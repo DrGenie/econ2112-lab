@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 11: The Economics of Digital Health | ECON2112</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="tabs">
+  <button data-tab="telehealth">Telehealth</button>
+  <button data-tab="monitoring">Remote monitoring</button>
+  <button data-tab="ai">AI screening</button>
+  <button data-tab="scale">Scale</button>
+</div>
+
+<section class="panel" id="telehealth">
+  <p class="lead">Compare the cost of a face-to-face consultation and a telehealth consultation for a patient who lives some distance from the clinic. The doctor's fee is assumed to be the same, so it is left out. Change the perspective to see who gains.</p>
+  <div class="grid">
+    <div class="card amber">
+      <label>Distance to the clinic (one way): <b id="kmv"></b></label><input type="range" id="km" min="1" max="300" step="1" value="60">
+      <div class="row">Travel cost per km $<input type="number" id="cpk" value="0.75" step="0.05" style="width:70px"> Average speed <input type="number" id="spd" value="70" style="width:60px"> km/h</div>
+      <div class="row">Value of the patient's time $<input type="number" id="vot" value="40" style="width:70px"> per hour; time at the clinic <input type="number" id="tc" value="1" step="0.25" style="width:60px"> h</div>
+      <div class="row">Parking $<input type="number" id="park" value="10" style="width:60px"></div>
+      <div class="row">Telehealth: platform cost $<input type="number" id="plat" value="20" style="width:60px"> (paid by the health service); patient preparation time <input type="number" id="prep" value="0.25" step="0.05" style="width:60px"> h</div>
+      <label>Chance that a face-to-face follow-up is needed: <b id="fuv"></b></label><input type="range" id="fu" min="0" max="0.6" step="0.05" value="0.2">
+      <table class="t"><thead><tr><th>Perspective</th><th>Face-to-face</th><th>Telehealth</th><th>Saving</th></tr></thead><tbody id="tt"></tbody></table>
+    </div>
+    <div class="card"><div class="svgwrap" id="tchart"></div><p class="muted">Societal saving per consultation from telehealth, by distance. Close to the clinic, the platform cost and follow-ups can outweigh the saving.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="monitoring">
+  <p class="lead">A remote monitoring program for people with heart failure. The health service pays for every enrolled patient, but only patients who use the devices avoid admissions.</p>
+  <div class="grid">
+    <div class="card plum">
+      <div class="row">Patients enrolled <input type="number" id="n" value="200" style="width:80px"> Cost per patient per year $<input type="number" id="cp" value="450" style="width:80px"></div>
+      <div class="row">Admissions avoided per 100 patients who use the devices <input type="number" id="av" value="6" step="0.5" style="width:70px"></div>
+      <div class="row">Cost of an admission $<input type="number" id="ca" value="9000" style="width:90px"></div>
+      <label>Share of enrolled patients who use the devices: <b id="upv"></b></label><input type="range" id="up" min="0" max="1" step="0.05" value="1">
+      <table class="t"><tr><td>Program cost</td><td id="pc"></td></tr><tr><td>Admissions avoided</td><td id="aa"></td></tr><tr><td>Savings</td><td id="sv"></td></tr><tr><td>Net saving</td><td id="ns"></td></tr><tr><td>Uptake needed to break even</td><td id="be"></td></tr></table>
+    </div>
+    <div class="card"><div class="svgwrap" id="mchart"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="ai">
+  <p class="lead">An AI tool screens people for a condition. Its accuracy is described by sensitivity (the share of people with the condition who are flagged) and specificity (the share without it who are not flagged). What it is worth depends on how common the condition is.</p>
+  <div class="grid">
+    <div class="card teal">
+      <div class="row">People screened <input type="number" id="N" value="1000" style="width:90px"></div>
+      <label>Prevalence: <b id="prv"></b></label><input type="range" id="pr" min="0.001" max="0.3" step="0.001" value="0.05">
+      <label>Sensitivity: <b id="sev"></b></label><input type="range" id="se" min="0.5" max="1" step="0.01" value="0.9">
+      <label>Specificity: <b id="spv"></b></label><input type="range" id="sp" min="0.5" max="1" step="0.01" value="0.9">
+      <div class="row">Cost of follow-up for each person flagged $<input type="number" id="fc" value="300" style="width:80px"></div>
+      <table class="t"><tr><td>True positives</td><td id="tp"></td></tr><tr><td>False positives</td><td id="fp"></td></tr><tr><td>False negatives (missed)</td><td id="fn"></td></tr><tr><td>Positive predictive value</td><td id="ppv"></td></tr><tr><td>Follow-up cost per true positive found</td><td id="cpt"></td></tr></table>
+    </div>
+    <div class="card"><div class="svgwrap" id="aichart"></div><p class="muted">Positive predictive value by prevalence, at the current sensitivity and specificity. When the condition is rare, most people flagged do not have it.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="scale">
+  <p class="lead">Digital programs have high fixed costs and low marginal costs. The average cost per user falls steeply as the number of users rises.</p>
+  <div class="grid">
+    <div class="card brick">
+      <div class="row">Fixed cost of building the program $<input type="number" id="fx" value="2000000" style="width:120px"></div>
+      <div class="row">Running cost per user per year $<input type="number" id="vc" value="5" style="width:70px"></div>
+      <label>Users: <b id="usv"></b></label><input type="range" id="us" min="1000" max="300000" step="1000" value="10000">
+      <p>Average cost per user: <span class="big blue" id="ac"></span></p>
+      <p class="muted">The same logic applies to network effects: a shared health record becomes more valuable as more providers use it. Low early adoption can leave both costs high and value low.</p>
+    </div>
+    <div class="card"><div class="svgwrap" id="schart"></div></div>
+  </div>
+</section>
+</main>
+<script src="assets/lab.js"></script>
+<script>
+Lab.header(11, 'The Economics of Digital Health');
+Lab.tabs();
+const $ = id => document.getElementById(id);
+function th() {
+  const km = +$('km').value, cpk = +$('cpk').value, spd = +$('spd').value, vot = +$('vot').value, tc = +$('tc').value, park = +$('park').value, plat = +$('plat').value, prep = +$('prep').value, fu = +$('fu').value;
+  $('kmv').textContent = km + ' km'; $('fuv').textContent = Lab.pct(fu, 0);
+  const f2f = d => { const travel = 2 * d * cpk, time = (2 * d / spd + tc) * vot; return { pat: travel + time + park, sys: 0 }; };
+  const tele = d => { const f = f2f(d); return { pat: prep * vot + fu * f.pat, sys: plat }; };
+  const a = f2f(km), b = tele(km);
+  const row = (n, x, y) => `<tr><td>${n}</td><td>${Lab.money(x, 0)}</td><td>${Lab.money(y, 0)}</td><td class="${x - y >= 0 ? 'ok' : 'bad'}">${Lab.money(x - y, 0)}</td></tr>`;
+  $('tt').innerHTML = row('Patient (travel, time, parking)', a.pat, b.pat) + row('Health service', a.sys, b.sys) + row('Society (both)', a.pat + a.sys, b.pat + b.sys);
+  const pts = []; for (let d = 1; d <= 300; d += 3) { const x = f2f(d), y = tele(d); pts.push([d, x.pat + x.sys - y.pat - y.sys]); }
+  Lab.line($('tchart'), { series: [{ pts, color: Lab.C.amber }], refs: [{ x1: 1, y1: 0, x2: 300, y2: 0 }], xmin: 0, xmax: 300, ymin: Math.min(0, ...pts.map(p => p[1])), xlabel: 'distance to clinic (km)', ylabel: 'societal saving ($)', points: [{ x: km, y: a.pat + a.sys - b.pat - b.sys, color: Lab.C.brick }] });
+}
+['km','cpk','spd','vot','tc','park','plat','prep','fu'].forEach(i => $(i).addEventListener('input', th)); th();
+function mon() {
+  const n = +$('n').value, cp = +$('cp').value, av = +$('av').value / 100, ca = +$('ca').value, up = +$('up').value; $('upv').textContent = Lab.pct(up, 0);
+  const cost = n * cp, adm = n * up * av, sav = adm * ca, be = cp / (av * ca);
+  $('pc').textContent = Lab.money(cost, 0); $('aa').textContent = Lab.fmt(adm, 1); $('sv').textContent = Lab.money(sav, 0);
+  $('ns').innerHTML = `<span class="${sav - cost >= 0 ? 'ok' : 'bad'}">${Lab.money(sav - cost, 0)}</span>`;
+  $('be').textContent = be <= 1 ? Lab.pct(be, 0) : 'not possible: even with full uptake the program costs more than it saves';
+  const pts = Array.from({ length: 21 }, (_, i) => { const u = i / 20; return [u, n * u * av * ca - cost]; });
+  Lab.line($('mchart'), { series: [{ pts, color: Lab.C.plum }], refs: [{ x1: 0, y1: 0, x2: 1, y2: 0 }], xmin: 0, xmax: 1, ymin: Math.min(...pts.map(p => p[1])), ymax: Math.max(10, ...pts.map(p => p[1])) * 1.1, xlabel: 'share of enrolled patients who use the devices', ylabel: 'net saving ($)', xfmt: x => Lab.fmt(x * 100, 0) + '%', points: [{ x: up, y: sav - cost, color: Lab.C.brick }] });
+}
+['n','cp','av','ca','up'].forEach(i => $(i).addEventListener('input', mon)); mon();
+function ai() {
+  const N = +$('N').value, pr = +$('pr').value, se = +$('se').value, sp = +$('sp').value, fc = +$('fc').value;
+  $('prv').textContent = Lab.pct(pr, 1); $('sev').textContent = Lab.pct(se, 0); $('spv').textContent = Lab.pct(sp, 0);
+  const D = N * pr, tp = D * se, fp = (N - D) * (1 - sp), fn = D - tp, ppv = tp / (tp + fp);
+  $('tp').textContent = Lab.fmt(tp, 1); $('fp').textContent = Lab.fmt(fp, 1); $('fn').textContent = Lab.fmt(fn, 1); $('ppv').textContent = Lab.pct(ppv, 1);
+  $('cpt').textContent = tp > 0 ? Lab.money((tp + fp) * fc / tp, 0) : '-';
+  const pts = []; for (let p = 0.001; p <= 0.3; p += 0.003) pts.push([p, p * se / (p * se + (1 - p) * (1 - sp))]);
+  Lab.line($('aichart'), { series: [{ pts, color: Lab.C.teal }], xmin: 0, xmax: 0.3, ymin: 0, ymax: 1, xlabel: 'prevalence', ylabel: 'positive predictive value', xfmt: x => Lab.fmt(x * 100, 0) + '%', yfmt: x => Lab.fmt(x * 100, 0) + '%', points: [{ x: pr, y: ppv, color: Lab.C.brick }] });
+}
+['N','pr','se','sp','fc'].forEach(i => $(i).addEventListener('input', ai)); ai();
+function sc() {
+  const fx = +$('fx').value, vc = +$('vc').value, us = +$('us').value; $('usv').textContent = Lab.fmt(us, 0);
+  $('ac').textContent = Lab.money(fx / us + vc, 2);
+  const pts = []; for (let u = 2000; u <= 300000; u += 2000) pts.push([u / 1000, fx / u + vc]);
+  Lab.line($('schart'), { series: [{ pts, color: Lab.C.brick }], xmin: 0, xmax: 300, ymin: 0, ymax: Math.min(fx / 2000 + vc, 1000), xlabel: 'users (thousands)', ylabel: 'average cost per user ($)', points: [{ x: us / 1000, y: Math.min(fx / us + vc, 1000), color: Lab.C.blue }] });
+}
+['fx','vc','us'].forEach(i => $(i).addEventListener('input', sc)); sc();
+</script>
+</body>
+</html>

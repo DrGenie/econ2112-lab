@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 9: Measuring Preferences | ECON2112</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="tabs">
+  <button data-tab="tto">Time trade-off</button>
+  <button data-tab="sg">Standard gamble</button>
+  <button data-tab="dce">A DCE</button>
+  <button data-tab="calc">DCE calculator</button>
+  <button data-tab="framing">Framing</button>
+</div>
+
+<section class="panel" id="tto">
+  <p class="lead">Imagine living with the health state below for 10 years, followed by death. Alternatively, you could live for a shorter time in full health, followed by death. Answer each question; the page narrows down the number of years in full health that you consider equal to 10 years in the state.</p>
+  <div class="card amber">
+    <div class="label">Health state</div>
+    <p id="stateT"></p>
+    <p id="ttoQ" style="font-weight:600"></p>
+    <div class="choice"><button id="ttoA"></button><button id="ttoB"></button></div>
+    <div class="row"><button class="btn" id="ttoEq">They are about equal</button><button class="btn ghost" id="ttoR">Start again</button></div>
+    <div id="ttoOut"></div>
+  </div>
+</section>
+
+<section class="panel" id="sg">
+  <p class="lead">Now imagine living with the same health state for the rest of your life. A treatment would restore full health with probability p, but carries a risk of immediate death with probability 1 &minus; p. Answer each question; the page finds the probability at which you are indifferent.</p>
+  <div class="card plum">
+    <p id="stateS"></p>
+    <p id="sgQ" style="font-weight:600"></p>
+    <div class="choice"><button id="sgA"></button><button id="sgB"></button></div>
+    <div class="row"><button class="btn" id="sgEq">They are about equal</button><button class="btn ghost" id="sgR">Start again</button></div>
+    <div id="sgOut"></div>
+  </div>
+</section>
+
+<section class="panel" id="dce">
+  <p class="lead">Choose between two GP appointments in each of eight tasks. Afterwards, the page shows which attributes appear to have driven your choices. With a sample of many respondents, a choice model would estimate the weight of each attribute.</p>
+  <div class="card teal"><div class="label" id="dceN"></div>
+    <table class="t" id="dceT"></table>
+    <div class="choice"><button id="dA">Choose A</button><button id="dB">Choose B</button></div>
+    <div id="dceOut"></div><div class="row"><button class="btn ghost" id="dR">Start again</button></div>
+  </div>
+</section>
+
+<section class="panel" id="calc">
+  <p class="lead">Set the coefficients of a logit model (illustrative values are given) and the attributes of two appointments. The page calculates the utility of each, the probability that a patient chooses each, and the willingness to pay for each attribute.</p>
+  <div class="grid">
+    <div class="card amber">
+      <table class="t"><thead><tr><th>Attribute</th><th>Coefficient</th><th>Appointment A</th><th>Appointment B</th></tr></thead><tbody>
+        <tr><td>Out-of-pocket cost ($)</td><td><input type="number" id="bc" value="-0.04" step="0.005" style="width:80px"></td><td><input type="number" id="xa1" value="40" style="width:70px"></td><td><input type="number" id="xb1" value="0" style="width:70px"></td></tr>
+        <tr><td>Waiting time (days)</td><td><input type="number" id="bw" value="-0.10" step="0.01" style="width:80px"></td><td><input type="number" id="xa2" value="0" style="width:70px"></td><td><input type="number" id="xb2" value="3" style="width:70px"></td></tr>
+        <tr><td>Distance (km)</td><td><input type="number" id="bd" value="-0.05" step="0.01" style="width:80px"></td><td><input type="number" id="xa3" value="2" style="width:70px"></td><td><input type="number" id="xb3" value="5" style="width:70px"></td></tr>
+        <tr><td>Usual doctor (1 = yes)</td><td><input type="number" id="bu" value="0.80" step="0.05" style="width:80px"></td><td><input type="number" id="xa4" value="0" min="0" max="1" style="width:70px"></td><td><input type="number" id="xb4" value="1" min="0" max="1" style="width:70px"></td></tr>
+      </tbody></table>
+      <table class="t"><tr><td>Utility V<sub>A</sub>, V<sub>B</sub></td><td id="vv"></td></tr><tr><td>P(choose A), P(choose B)</td><td id="pp"></td></tr></table>
+      <div class="label" style="margin-top:10px">Willingness to pay</div>
+      <ul id="wtp"></ul>
+    </div>
+    <div class="card"><div class="svgwrap" id="cchart"></div><p class="muted">Probability of choosing A as A's cost changes, holding everything else fixed.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="framing">
+  <p class="lead">A short version of McNeil et al. (1982). You are shown one of two descriptions of the same treatments at random. Choose the treatment you would prefer.</p>
+  <div class="card brick" id="frBox"></div>
+</section>
+</main>
+<script src="assets/lab.js"></script>
+<script>
+Lab.header(9, 'Value-Based Healthcare and Behavioural Economics');
+Lab.tabs();
+const $ = id => document.getElementById(id);
+const STATE = 'You have moderate pain or discomfort most days, and some problems with usual activities such as work and housework. You can look after yourself and walk about without problems. You are not anxious or depressed.';
+$('stateT').textContent = STATE; $('stateS').textContent = STATE;
+// ---------- TTO ----------
+let tlo, thi, tx;
+function ttoStart() { tlo = 0; thi = 10; tx = 5; ttoAsk(); $('ttoOut').innerHTML = ''; }
+function ttoAsk() { $('ttoQ').textContent = 'Which do you prefer?'; $('ttoA').textContent = `A: 10 years in the health state above`; $('ttoB').textContent = `B: ${Lab.fmt(tx, 2)} years in full health`; }
+function ttoDone(x) { $('ttoOut').innerHTML = `<p>Your time trade-off utility for this state is <span class="big blue">${Lab.fmt(x / 10, 2)}</span></p><p class="muted">u = x / t = ${Lab.fmt(x, 2)} / 10. A value of 1 means you would give up no years to avoid the state; a lower value means you would give up more life to be in full health.</p>`; }
+$('ttoA').onclick = () => { tlo = tx; tx = (tx + thi) / 2; if (thi - tlo < 0.3) return ttoDone((tlo + thi) / 2); ttoAsk(); };
+$('ttoB').onclick = () => { thi = tx; tx = (tlo + tx) / 2; if (thi - tlo < 0.3) return ttoDone((tlo + thi) / 2); ttoAsk(); };
+$('ttoEq').onclick = () => ttoDone(tx); $('ttoR').onclick = ttoStart; ttoStart();
+// ---------- SG ----------
+let slo, shi, sp;
+function sgStart() { slo = 0; shi = 1; sp = 0.5; sgAsk(); $('sgOut').innerHTML = ''; }
+function sgAsk() { $('sgQ').textContent = 'Which do you prefer?'; $('sgA').textContent = 'A: live in the health state for the rest of your life'; $('sgB').textContent = `B: treatment with a ${Lab.pct(sp, 1)} chance of full health and a ${Lab.pct(1 - sp, 1)} risk of immediate death`; }
+function sgDone(p) { $('sgOut').innerHTML = `<p>Your standard gamble utility for this state is <span class="big blue">${Lab.fmt(p, 2)}</span></p><p class="muted">u = p. Standard gamble values are usually higher than time trade-off values for the same state, because most people are risk averse about death. Compare with your answer in the first tab.</p>`; }
+$('sgA').onclick = () => { slo = sp; sp = (sp + shi) / 2; if (shi - slo < 0.02) return sgDone((slo + shi) / 2); sgAsk(); };
+$('sgB').onclick = () => { shi = sp; sp = (slo + sp) / 2; if (shi - slo < 0.02) return sgDone((slo + shi) / 2); sgAsk(); };
+$('sgEq').onclick = () => sgDone(sp); $('sgR').onclick = sgStart; sgStart();
+// ---------- DCE ----------
+const TASKS = [[[40,0,2,0],[0,3,5,1]],[[0,7,3,1],[20,1,3,0]],[[60,0,1,1],[0,2,8,0]],[[20,3,5,1],[40,0,2,1]],[[0,1,10,0],[20,1,2,0]],[[40,7,1,1],[0,7,6,1]],[[20,0,8,0],[0,3,2,1]],[[60,1,3,1],[20,0,3,0]]];
+const LAB = ['Out-of-pocket cost', 'Waiting time', 'Distance from home', 'Doctor'];
+const show = (k, v) => k === 0 ? '$' + v : k === 1 ? (v === 0 ? 'same day' : v + (v === 1 ? ' day' : ' days')) : k === 2 ? v + ' km' : (v ? 'your usual doctor' : 'a doctor you have not seen');
+let t, ch;
+function dStart() { t = 0; ch = []; $('dceOut').innerHTML = ''; $('dA').disabled = $('dB').disabled = false; dShow(); }
+function dShow() {
+  $('dceN').textContent = `Task ${t + 1} of ${TASKS.length}: which appointment do you prefer?`;
+  const [a, b] = TASKS[t];
+  $('dceT').innerHTML = '<tr><th></th><th>Appointment A</th><th>Appointment B</th></tr>' + LAB.map((l, k) => `<tr><td>${l}</td><td>${show(k, a[k])}</td><td>${show(k, b[k])}</td></tr>`).join('');
+}
+function dPick(x) {
+  ch.push(x); t++;
+  if (t < TASKS.length) return dShow();
+  $('dA').disabled = $('dB').disabled = true;
+  const won = [0, 0, 0, 0], diff = [0, 0, 0, 0];
+  TASKS.forEach(([a, b], i) => {
+    const c = ch[i] === 0 ? a : b, o = ch[i] === 0 ? b : a;
+    const better = [c[0] < o[0], c[1] < o[1], c[2] < o[2], c[3] > o[3]], d = [a[0] !== b[0], a[1] !== b[1], a[2] !== b[2], a[3] !== b[3]];
+    for (let k = 0; k < 4; k++) if (d[k]) { diff[k]++; if (better[k]) won[k]++; }
+  });
+  $('dceOut').innerHTML = '<p>In the tasks where an attribute differed, you chose the option that was better on that attribute:</p><table class="t">' + LAB.map((l, k) => `<tr><td>${l}</td><td>${won[k]} of ${diff[k]} times</td><td>${Lab.pct(won[k] / Math.max(1, diff[k]), 0)}</td></tr>`).join('') + '</table><p class="muted">An attribute you nearly always followed matters a lot to you; one you often ignored matters less, or you traded it off against others. Respondents sometimes ignore an attribute altogether, which affects estimates of willingness to pay.</p>';
+}
+$('dA').onclick = () => dPick(0); $('dB').onclick = () => dPick(1); $('dR').onclick = dStart; dStart();
+// ---------- calculator ----------
+function calc() {
+  const b = ['bc', 'bw', 'bd', 'bu'].map(i => +$(i).value), xa = [1, 2, 3, 4].map(i => +$('xa' + i).value), xb = [1, 2, 3, 4].map(i => +$('xb' + i).value);
+  const V = x => x.reduce((s, v, k) => s + b[k] * v, 0), va = V(xa), vb = V(xb), pa = Math.exp(va) / (Math.exp(va) + Math.exp(vb));
+  $('vv').textContent = `${Lab.fmt(va, 3)}, ${Lab.fmt(vb, 3)}`; $('pp').textContent = `${Lab.pct(pa, 1)}, ${Lab.pct(1 - pa, 1)}`;
+  $('wtp').innerHTML = b[0] < 0 ? `<li>One day less waiting: ${Lab.money(b[1] / b[0], 2)}</li><li>One km less travel: ${Lab.money(b[2] / b[0], 2)}</li><li>Seeing your usual doctor: ${Lab.money(-b[3] / b[0], 2)}</li>` : '<li>The cost coefficient must be negative to calculate willingness to pay.</li>';
+  const pts = []; for (let c = 0; c <= 120; c += 2) { const x = xa.slice(); x[0] = c; const v = V(x); pts.push([c, Math.exp(v) / (Math.exp(v) + Math.exp(vb))]); }
+  Lab.line($('cchart'), { series: [{ pts, color: Lab.C.amber }], xmin: 0, xmax: 120, ymin: 0, ymax: 1, xlabel: "A's out-of-pocket cost ($)", ylabel: 'P(choose A)', yfmt: v => Lab.fmt(v * 100, 0) + '%', points: [{ x: xa[0], y: pa, color: Lab.C.brick }] });
+}
+['bc','bw','bd','bu','xa1','xa2','xa3','xa4','xb1','xb2','xb3','xb4'].forEach(i => $(i).addEventListener('input', calc)); calc();
+// ---------- framing ----------
+(() => {
+  const g = Math.random() < 0.5;
+  const txt = g ? '<p><b>Surgery:</b> of 100 people having surgery, 90 survive the operation, 68 are alive after one year and 34 after five years.</p><p><b>Radiation therapy:</b> of 100 people having radiation therapy, all survive the treatment, 77 are alive after one year and 22 after five years.</p>'
+    : '<p><b>Surgery:</b> of 100 people having surgery, 10 die during the operation, 32 have died by the end of one year and 66 by the end of five years.</p><p><b>Radiation therapy:</b> of 100 people having radiation therapy, none die during treatment, 23 have died by the end of one year and 78 by the end of five years.</p>';
+  $('frBox').innerHTML = `<div class="label">You were shown the ${g ? 'survival' : 'mortality'} frame</div><p>A patient has lung cancer. Two treatments are available.</p>${txt}<div class="choice"><button id="frS">Surgery</button><button id="frR">Radiation therapy</button></div><div id="frOut"></div>`;
+  const done = c => { $('frS').disabled = $('frR').disabled = true; $('frOut').innerHTML = `<p>You chose <b>${c}</b>.</p><p>The two frames describe exactly the same outcomes. In McNeil et al. (1982), 18% chose radiation when outcomes were described as survival, and 44% when they were described as mortality. Describing the 10 deaths during surgery as losses made the certain survival with radiation more attractive.</p><p class="muted">The wording follows Kahneman and Tversky's (1984) summary of the study. Ask a friend to try: they may see the other frame.</p>`; };
+  $('frS').onclick = () => done('surgery'); $('frR').onclick = () => done('radiation therapy');
+})();
+</script>
+</body>
+</html>

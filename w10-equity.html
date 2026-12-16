@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 10: Inequality and Equity | ECON2112</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="tabs">
+  <button data-tab="concentration">Concentration curve</button>
+  <button data-tab="daly">DALY calculator</button>
+  <button data-tab="tradeoff">Equity and efficiency</button>
+</div>
+
+<section class="panel" id="concentration">
+  <p class="lead">Enter the share of ill health (or of healthcare use) in each income quintile, from poorest to richest. The page draws the concentration curve and calculates the concentration index. A negative index means concentration among the poor; a positive index, among the rich.</p>
+  <div class="grid">
+    <div class="card amber">
+      <table class="t"><thead><tr><th>Quintile</th><th>Share (%)</th></tr></thead><tbody id="cin"></tbody></table>
+      <div class="row"><button class="btn ghost" id="exIll">Example: ill health</button><button class="btn ghost" id="exGP">Example: GP visits</button></div>
+      <p>Concentration index C = <span class="big blue" id="ci"></span></p>
+      <p class="muted" id="cwork"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="cchart"></div><p class="muted">Dashed: line of equality. The index is twice the area between the curve and the diagonal, negative when the curve lies above the diagonal.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="daly">
+  <p class="lead">Disability-adjusted life years add the years of life lost to early death (YLL) and the years lived with disability (YLD).</p>
+  <div class="grid">
+    <div class="card plum">
+      <div class="label">Years of life lost</div>
+      <div class="row">Deaths <input type="number" id="dd" value="10" style="width:80px"> Remaining life expectancy at death <input type="number" id="dl" value="25" style="width:70px"> years</div>
+      <div class="label">Years lived with disability</div>
+      <div class="row">Non-fatal cases <input type="number" id="dc" value="200" style="width:80px"> Duration <input type="number" id="du" value="5" style="width:60px"> years</div>
+      <label>Disability weight: <b id="dwv"></b></label><input type="range" id="dw" min="0" max="1" step="0.01" value="0.2">
+      <table class="t"><tr><td>YLL</td><td id="yll"></td></tr><tr><td>YLD</td><td id="yld"></td></tr><tr><td>DALYs</td><td id="dal"></td></tr></table>
+      <p class="muted">Disability weights come from surveys of the public, as in the Global Burden of Disease study. A weight of 0 is full health and 1 is equivalent to death.</p>
+    </div>
+    <div class="card"><div class="svgwrap" id="dchart"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="tradeoff">
+  <p class="lead">A budget can fund screening in the city, where health is cheap to produce, or in remote areas, where it costs more. Choose how to divide the budget, and set an equity weight on QALYs gained by the remote population.</p>
+  <div class="grid">
+    <div class="card teal">
+      <div class="row">Budget $<input type="number" id="bud" value="500000" style="width:110px"></div>
+      <table class="t"><thead><tr><th></th><th>Cost per person</th><th>QALYs per person</th><th>Eligible people</th></tr></thead><tbody>
+      <tr><td>City</td><td>$<input type="number" id="cc" value="100" style="width:70px"></td><td><input type="number" id="cq" value="0.02" step="0.005" style="width:70px"></td><td><input type="number" id="cn" value="8000" style="width:80px"></td></tr>
+      <tr><td>Remote</td><td>$<input type="number" id="rc" value="250" style="width:70px"></td><td><input type="number" id="rq" value="0.03" step="0.005" style="width:70px"></td><td><input type="number" id="rn" value="3000" style="width:80px"></td></tr></tbody></table>
+      <label>Share of the budget for remote areas: <b id="shv"></b></label><input type="range" id="sh" min="0" max="1" step="0.05" value="0">
+      <label>Equity weight on remote QALYs: <b id="wv"></b></label><input type="range" id="w" min="1" max="3" step="0.1" value="1">
+      <table class="t"><tr><td>People screened (city, remote)</td><td id="np"></td></tr><tr><td>Total QALYs</td><td id="tq"></td></tr><tr><td>Equity-weighted QALYs</td><td id="wq"></td></tr></table>
+      <p id="tmsg"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="tchart"></div><p class="muted">As the share for remote areas rises (left to right), total QALYs (blue) fall, while weighted QALYs (amber) may rise if the equity weight is high enough.</p></div>
+  </div>
+</section>
+</main>
+<script src="assets/lab.js"></script>
+<script>
+Lab.header(10, 'Public Health: Inequality, Equity and Efficiency');
+Lab.tabs();
+const $ = id => document.getElementById(id);
+const Q = ['Poorest 20%', 'Second', 'Middle', 'Fourth', 'Richest 20%'];
+$('cin').innerHTML = Q.map((q, i) => `<tr><td>${q}</td><td><input type="number" id="s${i}" value="${[30, 25, 20, 15, 10][i]}" step="1" style="width:80px"></td></tr>`).join('');
+function ci() {
+  const v = Q.map((_, i) => Math.max(0, +$('s' + i).value || 0)), T = v.reduce((a, b) => a + b, 0) || 1, sh = v.map(x => x / T);
+  let L = 0, prev = 0, sum = 0; const pts = [[0, 0]];
+  sh.forEach((s, i) => { L += s; sum += 0.2 * (prev + L); prev = L; pts.push([(i + 1) * 0.2, L]); });
+  const C = 1 - sum;
+  $('ci').textContent = Lab.fmt(C, 3);
+  $('cwork').textContent = `Shares are rescaled to total 100%. Cumulative shares: ${pts.slice(1).map(p => Lab.fmt(p[1], 2)).join(', ')}. C = 1 − Σ 0.2 × (L(t) + L(t−1)) = 1 − ${Lab.fmt(sum, 3)} = ${Lab.fmt(C, 3)}.`;
+  Lab.line($('cchart'), { series: [{ pts: [[0, 0], [1, 1]], color: Lab.C.slate, dash: '5 4' }, { pts, color: C < 0 ? Lab.C.brick : Lab.C.blue, dots: true }], xmin: 0, xmax: 1, ymin: 0, ymax: 1, xlabel: 'cumulative share of population, poorest first', ylabel: 'cumulative share', xfmt: x => Lab.fmt(x * 100, 0) + '%', yfmt: x => Lab.fmt(x * 100, 0) + '%' });
+}
+Q.forEach((_, i) => $('s' + i).addEventListener('input', ci));
+$('exIll').onclick = () => { [30, 25, 20, 15, 10].forEach((x, i) => $('s' + i).value = x); ci(); };
+$('exGP').onclick = () => { [15, 18, 20, 22, 25].forEach((x, i) => $('s' + i).value = x); ci(); };
+ci();
+function daly() {
+  const yll = (+$('dd').value) * (+$('dl').value), w = +$('dw').value, yld = (+$('dc').value) * w * (+$('du').value);
+  $('dwv').textContent = w.toFixed(2); $('yll').textContent = Lab.fmt(yll, 1); $('yld').textContent = Lab.fmt(yld, 1); $('dal').textContent = Lab.fmt(yll + yld, 1);
+  Lab.bars($('dchart'), { labels: ['YLL', 'YLD', 'DALYs'], values: [yll, yld, yll + yld], colors: [Lab.C.brick, Lab.C.amber, Lab.C.plum], vfmt: x => Lab.fmt(x, 0), ylabel: 'healthy years lost' });
+}
+['dd','dl','dc','du','dw'].forEach(i => $(i).addEventListener('input', daly)); daly();
+function tr() {
+  const B = +$('bud').value, cc = +$('cc').value, cq = +$('cq').value, cn = +$('cn').value, rc = +$('rc').value, rq = +$('rq').value, rn = +$('rn').value, s = +$('sh').value, w = +$('w').value;
+  $('shv').textContent = Math.round(s * 100) + '%'; $('wv').textContent = w.toFixed(1);
+  const res = sh => { const nr = Math.min(rn, sh * B / rc), ncity = Math.min(cn, (B - nr * rc) / cc); return { nc: ncity, nr, t: ncity * cq + nr * rq, wt: ncity * cq + w * nr * rq }; };
+  const r = res(s);
+  $('np').textContent = `${Lab.fmt(r.nc, 0)}, ${Lab.fmt(r.nr, 0)}`; $('tq').textContent = Lab.fmt(r.t, 1); $('wq').textContent = Lab.fmt(r.wt, 1);
+  const grid = Array.from({ length: 21 }, (_, i) => i / 20).map(x => [x, res(x)]);
+  const bestT = grid.reduce((a, b) => b[1].t > a[1].t ? b : a), bestW = grid.reduce((a, b) => b[1].wt > a[1].wt ? b : a);
+  $('tmsg').innerHTML = `Total QALYs are highest with ${Lab.pct(bestT[0], 0)} of the budget for remote areas. With an equity weight of ${w.toFixed(1)}, weighted QALYs are highest with ${Lab.pct(bestW[0], 0)}. Cost per QALY: city ${Lab.money(cc / cq, 0)}, remote ${Lab.money(rc / rq, 0)}; the remote program is preferred when the weight exceeds ${Lab.fmt((rc / rq) / (cc / cq), 2)}.`;
+  Lab.line($('tchart'), { series: [{ pts: grid.map(g => [g[0], g[1].t]), color: Lab.C.blue, label: 'total QALYs' }, { pts: grid.map(g => [g[0], g[1].wt]), color: Lab.C.amber, label: 'weighted QALYs' }], xmin: 0, xmax: 1, ymin: 0, xlabel: 'share of budget for remote areas', ylabel: 'QALYs', xfmt: x => Lab.fmt(x * 100, 0) + '%', points: [{ x: s, y: r.t, color: Lab.C.blue }, { x: s, y: r.wt, color: Lab.C.amber }] });
+}
+['bud','cc','cq','cn','rc','rq','rn','sh','w'].forEach(i => $(i).addEventListener('input', tr)); tr();
+</script>
+</body>
+</html>

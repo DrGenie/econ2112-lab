@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 4: Insurance Design | ECON2112</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="tabs">
+  <button data-tab="costshare">Cost sharing</button>
+  <button data-tab="premium">Premiums</button>
+  <button data-tab="taxonomy">Classify</button>
+</div>
+
+<section class="panel" id="costshare">
+  <p class="lead">Design a policy. The deductible is paid first; after it, the patient pays the coinsurance share of each bill plus a copayment per visit; the out-of-pocket maximum caps the patient's total for the year. See what five patients pay.</p>
+  <div class="grid">
+    <div class="card amber">
+      <div class="row">Deductible $<input type="number" id="ded" value="500" style="width:90px"></div>
+      <label>Coinsurance after the deductible: <b id="cov"></b></label><input type="range" id="co" min="0" max="50" step="5" value="20">
+      <div class="row">Copayment per visit $<input type="number" id="cp" value="0" style="width:80px"></div>
+      <div class="row">Out-of-pocket maximum $<input type="number" id="mx" value="3000" style="width:90px"></div>
+      <p class="muted">Copayments are part of the bill and count towards the maximum. The patient never pays more than the bill.</p>
+    </div>
+    <div class="card"><table class="t"><thead><tr><th>Patient</th><th>Visits</th><th>Total bill</th><th>Patient pays</th><th>Insurer pays</th><th>Patient share</th></tr></thead><tbody id="ct"></tbody></table>
+    <div class="svgwrap" id="cchart"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="premium">
+  <p class="lead">A pool has healthy and chronically ill members. Compare one premium for everyone (community rating) with premiums based on each person's expected cost (risk rating), and see who pays more than their expected cost.</p>
+  <div class="grid">
+    <div class="card plum">
+      <label>Share of members with a chronic illness: <b id="shv"></b></label><input type="range" id="sh" min="0.05" max="0.6" step="0.05" value="0.2">
+      <div class="row">Expected cost, healthy $<input type="number" id="ch" value="1000" style="width:90px"></div>
+      <div class="row">Expected cost, chronically ill $<input type="number" id="cc" value="6000" style="width:90px"></div>
+      <div class="row">Loading (administration and profit) <input type="number" id="ld" value="10" style="width:60px">%</div>
+      <table class="t"><thead><tr><th></th><th>Healthy</th><th>Chronically ill</th></tr></thead>
+      <tbody><tr><td>Community-rated premium</td><td id="cr1"></td><td id="cr2"></td></tr>
+      <tr><td>Risk-rated premium</td><td id="rr1"></td><td id="rr2"></td></tr>
+      <tr><td>Subsidy paid (+) or received (&minus;) under community rating</td><td id="sb1"></td><td id="sb2"></td></tr></tbody></table>
+      <p id="pmsg"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="pchart"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="taxonomy">
+  <p class="lead">Place each arrangement in the OECD taxonomy of financing.</p>
+  <div id="tq"></div>
+</section>
+</main>
+<script src="assets/lab.js"></script>
+<script>
+Lab.header(4, 'Health Care Financing and Insurance Design');
+Lab.tabs();
+const $ = id => document.getElementById(id);
+const P = [['Healthy student', 1, 150], ['GP and pathology', 3, 450], ['Physiotherapy course', 8, 1600], ['Day surgery', 4, 5200], ['Cancer treatment', 30, 60000]];
+function cs() {
+  const ded = Math.max(0, +$('ded').value), co = +$('co').value / 100, cp = Math.max(0, +$('cp').value), mx = Math.max(0, +$('mx').value);
+  $('cov').textContent = Math.round(co * 100) + '%';
+  const rows = [], shares = [];
+  P.forEach(([n, v, b]) => {
+    let pay = Math.min(b, ded) + co * Math.max(0, b - ded) + cp * v;
+    pay = Math.min(pay, mx, b);
+    shares.push(pay / b);
+    rows.push(`<tr><td>${n}</td><td>${v}</td><td>${Lab.money(b, 0)}</td><td>${Lab.money(pay, 0)}</td><td>${Lab.money(b - pay, 0)}</td><td>${Lab.pct(pay / b, 0)}</td></tr>`);
+  });
+  $('ct').innerHTML = rows.join('');
+  Lab.bars($('cchart'), { labels: P.map(p => p[0].split(' ')[0]), values: shares.map(s => Math.min(1, s) * 100), vfmt: v => Lab.fmt(v, 0) + '%', ymax: 110, ylabel: 'share of bill paid by patient (%)', H: 260 });
+}
+['ded','co','cp','mx'].forEach(i => $(i).addEventListener('input', cs)); cs();
+function pr() {
+  const s = +$('sh').value, ch = +$('ch').value, cc = +$('cc').value, ld = 1 + (+$('ld').value) / 100;
+  $('shv').textContent = Math.round(s * 100) + '%';
+  const avg = (1 - s) * ch + s * cc, cr = avg * ld;
+  $('cr1').textContent = $('cr2').textContent = Lab.money(cr, 0);
+  $('rr1').textContent = Lab.money(ch * ld, 0); $('rr2').textContent = Lab.money(cc * ld, 0);
+  $('sb1').textContent = '+' + Lab.money(cr - ch * ld, 0); $('sb2').textContent = Lab.money(cr - cc * ld, 0);
+  $('pmsg').innerHTML = `Under community rating each healthy member pays ${Lab.money(cr - ch * ld, 0)} more than under risk rating. In a voluntary market, healthy members whose willingness to pay is below ${Lab.money(cr, 0)} may leave (Week 5). Under risk rating, a chronically ill member pays ${Lab.money(cc * ld, 0)}, which may be unaffordable.`;
+  Lab.bars($('pchart'), { labels: ['Healthy: community', 'Healthy: risk', 'Ill: community', 'Ill: risk'], values: [cr, ch * ld, cr, cc * ld], colors: [Lab.C.blue, Lab.C.teal, Lab.C.blue, Lab.C.teal], vfmt: v => '$' + Lab.fmt(v, 0), ylabel: 'annual premium ($)' });
+}
+['sh','ch','cc','ld'].forEach(i => $(i).addEventListener('input', pr)); pr();
+const T = ['Out-of-pocket payment', 'Medical savings account', 'Charity', 'Health insurance'];
+Lab.quiz($('tq'), [
+ { q: 'Singapore\'s Medisave: workers put part of their wages into a personal account used for their own hospital bills.', opts: T, a: 1, why: 'Money is set aside in advance (prepayment) but is not shared with others (no pooling).' },
+ { q: 'A patient pays a $45 gap fee at the end of a specialist consultation.', opts: T, a: 0, why: 'Payment at the time of use, with no prepayment and no pooling.' },
+ { q: 'Australia\'s Medicare, funded by taxation and the Medicare levy.', opts: T, a: 3, why: 'Funds are collected in advance and risks are pooled across the whole population.' },
+ { q: 'An online appeal raises money from friends and strangers for a child\'s surgery overseas.', opts: T, a: 2, why: 'Funds are raised after the need arises and shared voluntarily: pooling without prepayment.' },
+ { q: 'Germany\'s statutory sickness funds, financed by income-related contributions.', opts: T, a: 3, why: 'Social health insurance: prepaid, pooled contributions.' },
+ { q: 'Australian extras cover that pays part of the cost of dental check-ups.', opts: T, a: 3, why: 'Private, voluntary insurance with a supplementary function: premiums are prepaid and pooled.' }
+]);
+</script>
+</body>
+</html>

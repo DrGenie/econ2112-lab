@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 6: Regulated Competition | ECON2112</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="tabs">
+  <button data-tab="equalisation">Two insurers</button>
+  <button data-tab="selection">Selection</button>
+  <button data-tab="tools">Regulatory tools</button>
+</div>
+
+<section class="panel" id="equalisation">
+  <p class="lead">Two equally efficient insurers must each charge one community-rated premium to all their members. Their members differ. Set the membership and the type of risk equalisation, and compare the premiums each insurer needs to break even.</p>
+  <div class="grid">
+    <div class="card plum">
+      <table class="t"><thead><tr><th>Members</th><th>Expected cost</th><th>Insurer A</th><th>Insurer B</th></tr></thead><tbody>
+        <tr><td>Young, healthy</td><td>$<input type="number" id="c1" value="1000" style="width:80px"></td><td><input type="number" id="a1" value="800" style="width:70px"></td><td><input type="number" id="b1" value="250" style="width:70px"></td></tr>
+        <tr><td>Old, healthy</td><td>$<input type="number" id="c2" value="3000" style="width:80px"></td><td><input type="number" id="a2" value="150" style="width:70px"></td><td><input type="number" id="b2" value="450" style="width:70px"></td></tr>
+        <tr><td>Old, chronically ill</td><td>$<input type="number" id="c3" value="9000" style="width:80px"></td><td><input type="number" id="a3" value="50" style="width:70px"></td><td><input type="number" id="b3" value="300" style="width:70px"></td></tr>
+      </tbody></table>
+      <div class="row">Risk equalisation <select id="re"><option value="none">None</option><option value="age">By age only</option><option value="full">By age and chronic illness</option></select></div>
+      <table class="t"><thead><tr><th></th><th>Insurer A</th><th>Insurer B</th></tr></thead><tbody>
+        <tr><td>Average expected cost of members</td><td id="ac1"></td><td id="ac2"></td></tr>
+        <tr><td>Net transfer from (&minus;) or to (+) the fund</td><td id="tr1"></td><td id="tr2"></td></tr>
+        <tr><td>Break-even premium</td><td id="pp1"></td><td id="pp2"></td></tr></tbody></table>
+      <p id="emsg"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="echart"></div><p class="muted">The two insurers are equally efficient: every member of a given type costs the same at either insurer. Without equalisation, B's premium is higher only because its members are older and sicker.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="selection">
+  <p class="lead">Under community rating with risk equalisation, an insurer gains or loses on each member according to the premium plus the equalisation payment for that member, minus the member's expected cost. Which members are worth attracting, and which would an insurer prefer to avoid?</p>
+  <div class="card"><table class="t"><thead><tr><th>Member</th><th>Expected cost</th><th>Profit per member, no equalisation</th><th>Profit, equalisation by age</th><th>Profit, equalisation by age and illness</th></tr></thead><tbody id="st"></tbody></table>
+  <p class="muted">Profit is calculated at the market average premium, using the costs and the total membership of both insurers from the first tab. A positive number means the member is profitable; insurers have an incentive to attract them (cream skimming) and to avoid members with negative numbers.</p>
+  <p id="smsg"></p></div>
+</section>
+
+<section class="panel" id="tools">
+  <p class="lead">Each problem in a competitive insurance market has a regulatory response. Choose the tool that addresses each problem.</p>
+  <div id="tq"></div>
+</section>
+</main>
+<script src="assets/lab.js"></script>
+<script>
+Lab.header(6, 'Regulated Competition and Social Insurance');
+Lab.tabs();
+const $ = id => document.getElementById(id);
+const v = id => Math.max(0, +$(id).value || 0);
+function calc() {
+  const c = [v('c1'), v('c2'), v('c3')], A = [v('a1'), v('a2'), v('a3')], B = [v('b1'), v('b2'), v('b3')];
+  const nA = A.reduce((x, y) => x + y, 0), nB = B.reduce((x, y) => x + y, 0), N = nA + nB;
+  if (!nA || !nB) return null;
+  const tot = [0, 1, 2].map(i => A[i] + B[i]);
+  const avg = [0, 1, 2].reduce((s, i) => s + tot[i] * c[i], 0) / N;
+  const oldAvg = (tot[1] * c[1] + tot[2] * c[2]) / Math.max(1, tot[1] + tot[2]);
+  const pred = { none: [avg, avg, avg], age: [c[0], oldAvg, oldAvg], full: c.slice() };
+  return { c, A, B, nA, nB, N, avg, pred };
+}
+function eq() {
+  const d = calc(); if (!d) return;
+  const re = $('re').value, P = d.pred[re];
+  const cost = M => [0, 1, 2].reduce((s, i) => s + M[i] * d.c[i], 0);
+  const trans = M => [0, 1, 2].reduce((s, i) => s + M[i] * (P[i] - d.avg), 0);
+  const ca = cost(d.A) / d.nA, cb = cost(d.B) / d.nB, ta = trans(d.A), tb = trans(d.B);
+  const pa = (cost(d.A) - ta) / d.nA, pb = (cost(d.B) - tb) / d.nB;
+  $('ac1').textContent = Lab.money(ca, 0); $('ac2').textContent = Lab.money(cb, 0);
+  $('tr1').textContent = (ta >= 0 ? '+' : '') + Lab.money(ta, 0); $('tr2').textContent = (tb >= 0 ? '+' : '') + Lab.money(tb, 0);
+  $('pp1').textContent = Lab.money(pa, 0); $('pp2').textContent = Lab.money(pb, 0);
+  $('emsg').innerHTML = re === 'none' ? `Without equalisation, B must charge ${Lab.money(pb - pa, 0)} more than A, although it is no less efficient. Members would move to A, and B would be pushed into a death spiral.` : re === 'age' ? `Equalisation by age removes part of the gap. B still needs ${Lab.money(pb - pa, 0)} more, because within the old group it has more chronically ill members.` : `With equalisation by age and illness, both insurers can charge the market average of ${Lab.money(d.avg, 0)}. Premiums now reflect efficiency, not the health of members.`;
+  Lab.bars($('echart'), { labels: ['A: cost', 'A: premium', 'B: cost', 'B: premium'], values: [ca, pa, cb, pb], colors: [Lab.C.slate, Lab.C.blue, Lab.C.slate, Lab.C.blue], vfmt: x => '$' + Lab.fmt(x, 0), ylabel: '$ per member' });
+  sel(d);
+}
+function sel(d) {
+  const names = ['Young, healthy', 'Old, healthy', 'Old, chronically ill'];
+  const prof = re => [0, 1, 2].map(i => d.avg + (d.pred[re][i] - d.avg) - d.c[i]);
+  const p0 = prof('none'), p1 = prof('age'), p2 = prof('full');
+  const cell = x => `<td class="${x > 0.5 ? 'ok' : x < -0.5 ? 'bad' : ''}">${(x > 0 ? '+' : '') + Lab.money(x, 0)}</td>`;
+  $('st').innerHTML = names.map((n, i) => `<tr><td>${n}</td><td>${Lab.money(d.c[i], 0)}</td>${cell(p0[i])}${cell(p1[i])}${cell(p2[i])}</tr>`).join('');
+  $('smsg').innerHTML = `With equalisation by age only, old healthy members are profitable (${Lab.money(p1[1], 0)}) and old chronically ill members are not (${Lab.money(p1[2], 0)}). An insurer gains by attracting the first and discouraging the second, for example through advertising, gym benefits or slow claims service. Adding illness to the formula removes this incentive.`;
+}
+['c1','c2','c3','a1','a2','a3','b1','b2','b3','re'].forEach(i => $(i).addEventListener('input', eq)); eq();
+const T = ['Standard benefit package', 'Individual mandate', 'Open enrolment', 'Risk equalisation', 'Information on prices and quality'];
+Lab.quiz($('tq'), [
+ { q: 'Insurers design policies that leave out cover for chronic conditions, so that only healthy people buy them.', opts: T, a: 0, why: 'A standard package forces insurers to compete on price and quality, not on what they exclude.' },
+ { q: 'Young, healthy people choose not to insure, so the pool contains mainly high risks.', opts: T, a: 1, why: 'A requirement to hold insurance keeps low risks in the pool.' },
+ { q: 'Insurers refuse applications from people with a history of cancer.', opts: T, a: 2, why: 'Open enrolment requires insurers to accept every applicant.' },
+ { q: 'An insurer whose members are older and sicker must charge more, even though it is efficient.', opts: T, a: 3, why: 'Risk equalisation pays insurers for the predicted costs of their members.' },
+ { q: 'Consumers cannot compare dozens of products and stay with expensive plans.', opts: T, a: 4, why: 'Market support: comparable information on prices and quality helps consumers choose.' },
+ { q: 'Under community rating, insurers advertise mainly at gyms and universities.', opts: T, a: 3, why: 'Cream skimming is profitable when payments do not reflect expected costs; better risk equalisation removes the incentive.' }
+]);
+</script>
+</body>
+</html>

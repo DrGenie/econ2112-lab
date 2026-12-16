@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 3: Demand for Health and Healthcare | ECON2112</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="tabs">
+  <button data-tab="rand">RAND</button>
+  <button data-tab="grossman">Grossman</button>
+  <button data-tab="need">Need, want or demand</button>
+</div>
+
+<section class="panel" id="rand">
+  <p class="lead">In the RAND Health Insurance Experiment, families were randomly assigned to plans with different coinsurance rates. Compare spending across plans and calculate how much it changed.</p>
+  <div class="grid">
+    <div class="card amber">
+      <div class="row">From <select id="fa"><option value="0">Free care</option><option value="25">25% coinsurance</option><option value="50">50% coinsurance</option><option value="95">95% coinsurance</option></select>
+      to <select id="fb"><option value="0">Free care</option><option value="25">25% coinsurance</option><option value="50">50% coinsurance</option><option value="95" selected>95% coinsurance</option></select></div>
+      <table class="t">
+        <tr><td>Spending per person, first plan</td><td id="s1"></td></tr>
+        <tr><td>Spending per person, second plan</td><td id="s2"></td></tr>
+        <tr><td>Change in spending</td><td id="ds"></td></tr>
+        <tr><td>Arc elasticity with respect to the coinsurance rate</td><td id="ae"></td></tr>
+      </table>
+      <p class="muted" id="rnote"></p>
+    </div>
+    <div class="card"><div class="svgwrap" id="rchart"></div><p class="muted">Average annual spending per person, 2011 US dollars. Source: Aron-Dine, Einav and Finkelstein (2013), <em>Journal of Economic Perspectives</em> 27(1), Table 2.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="label">What else RAND and Oregon found</div>
+  <ul><li>The reduction in spending came from fewer contacts with providers, not lower prices per service.</li>
+  <li>For the average participant, cost sharing had no detectable effect on health; the poorest and sickest did worse, for example in blood pressure control.</li>
+  <li>In Oregon (2008), Medicaid coverage chosen by lottery raised the use of care, reduced depression and nearly eliminated catastrophic out-of-pocket spending, without significant changes in measured blood pressure, cholesterol or blood sugar after two years.</li></ul></div>
+</section>
+
+<section class="panel" id="grossman">
+  <p class="lead">In the Grossman model, a person's stock of health depreciates each year and can be increased by investment (medical care and own time). Depreciation rises with age. The person dies when the stock falls below a minimum. This simplified simulation follows one person from age 20.</p>
+  <div class="grid">
+    <div class="card plum">
+      <label>Annual investment in health: <b id="iv"></b></label><input type="range" id="inv" min="0" max="12" step="0.5" value="4">
+      <label>Depreciation rate at age 20: <b id="dv"></b></label><input type="range" id="d0" min="0.01" max="0.06" step="0.005" value="0.03">
+      <label>Growth of depreciation each year of age: <b id="gv"></b></label><input type="range" id="g" min="0.01" max="0.06" step="0.005" value="0.035">
+      <label>Education (efficiency of investment): <b id="ev"></b></label><input type="range" id="ed" min="0.6" max="1.6" step="0.1" value="1">
+      <p>Age at which the stock falls below the minimum: <span class="big blue" id="death"></span></p>
+      <p class="muted">Try raising education with the same investment: an educated person produces more health from the same inputs. Then raise depreciation: the stock falls faster, and more investment is needed just to keep it constant.</p>
+    </div>
+    <div class="card"><div class="svgwrap" id="gchart"></div><p class="muted">Blue: stock of health. Red dashed: the minimum stock (death). Grey: investment needed each year to hold the stock at its age-20 level, which rises with depreciation.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="need">
+  <p class="lead">Classify each situation as <b>need</b> (capacity to benefit, judged by a professional), <b>want</b> (a desire for care, whether or not it would help) or <b>demand</b> (care a person is willing and able to pay for at a given price).</p>
+  <div id="nq"></div>
+</section>
+</main>
+<script src="assets/lab.js"></script>
+<script>
+Lab.header(3, 'Demand for Health and Healthcare');
+Lab.tabs();
+const $ = id => document.getElementById(id);
+const R = { 0: 2170, 25: 1522, 50: 1635, 95: 1325 }, NAME = { 0: 'Free', 25: '25%', 50: '50%', 95: '95%' };
+function rand() {
+  const a = +$('fa').value, b = +$('fb').value;
+  $('s1').textContent = Lab.money(R[a], 0); $('s2').textContent = Lab.money(R[b], 0);
+  $('ds').textContent = a === b ? '-' : Lab.pct((R[b] - R[a]) / R[a], 1);
+  const e = ((R[b] - R[a]) / ((R[a] + R[b]) / 2)) / ((b - a) / ((a + b) / 2));
+  $('ae').textContent = a === b ? '-' : Lab.fmt(e, 2);
+  $('rnote').textContent = (a === 0 || b === 0) ? 'With free care the price is zero, so the arc elasticity uses a midpoint price, and compares a 100% price change. Treat it with care.' : 'Demand responds to price, but by proportionally less than the change in price: it is inelastic.';
+  Lab.bars($('rchart'), { labels: [0, 25, 50, 95].map(x => NAME[x]), values: [0, 25, 50, 95].map(x => R[x]), colors: [0, 25, 50, 95].map(x => x === a || x === b ? Lab.C.amber : Lab.C.slate), vfmt: v => '$' + Lab.fmt(v, 0), ylabel: 'spending per person ($)', xlabel: 'coinsurance rate' });
+}
+['fa','fb'].forEach(i => $(i).addEventListener('input', rand)); rand();
+function gross() {
+  const I = +$('inv').value, d0 = +$('d0').value, g = +$('g').value, ed = +$('ed').value;
+  $('iv').textContent = I.toFixed(1); $('dv').textContent = Lab.pct(d0, 1); $('gv').textContent = Lab.pct(g, 1); $('ev').textContent = ed.toFixed(1);
+  let H = 100, death = null; const pts = [], need = [];
+  for (let age = 20; age <= 110; age++) {
+    const d = Math.min(0.9, d0 * Math.pow(1 + g, age - 20));
+    pts.push([age, H]); need.push([age, d * 100 / ed]);
+    if (H < 20 && death === null) { death = age; break; }
+    H = H + ed * I - d * H;
+  }
+  $('death').textContent = death === null ? 'over 110' : death;
+  Lab.line($('gchart'), { series: [{ pts, color: Lab.C.blue, label: 'stock of health' }, { pts: need.filter(p => p[1] <= 120), color: Lab.C.slate, dash: '3 3', label: 'investment to hold 100' }], refs: [{ x1: 20, y1: 20, x2: 110, y2: 20, color: Lab.C.brick }], xmin: 20, xmax: 110, ymin: 0, ymax: 120, xlabel: 'age', ylabel: 'health stock' });
+}
+['inv','d0','g','ed'].forEach(i => $(i).addEventListener('input', gross)); gross();
+const N = ['Need', 'Want', 'Demand'];
+const QS = [
+ ['A 55-year-old woman who has never had a mammogram, but does not intend to have one.', 0, 'A professional would judge that she could benefit from screening, whatever her own wishes.'],
+ ['A patient with a cold asks for antibiotics.', 1, 'She desires the care, but antibiotics will not help a viral infection.'],
+ ['At a $40 gap fee, a student books two physiotherapy sessions a year.', 2, 'The quantity of care she is willing and able to buy at that price.'],
+ ['A man with untreated high blood pressure who does not know he has it.', 0, 'He has the capacity to benefit from treatment, without wanting it.'],
+ ['A parent requests a CT scan for a child after a minor bump on the head, against the GP\'s advice.', 1, 'A desire for care that the professional judges unnecessary.'],
+ ['When the PBS co-payment fell to $25, the number of scripts filled rose.', 2, 'A movement along the demand curve as the price fell.'],
+ ['A person with severe tooth decay who cannot afford a dentist.', 0, 'There is need, but no effective demand at the current price.'],
+ ['A healthy athlete wants a full-body MRI as a precaution.', 1, 'A want, with little capacity to benefit.']
+];
+Lab.quiz($('nq'), QS.map(q => ({ q: q[0], opts: N, a: q[1], why: q[2] })));
+</script>
+</body>
+</html>
